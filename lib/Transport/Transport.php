@@ -364,6 +364,7 @@ class Transport
             return ['resource stream', null];
         }
         try {
+            $body->rewind();
             $content = $body->getContents();
             $body->rewind();
         } catch (\Throwable $e) {
