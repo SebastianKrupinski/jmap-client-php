@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace JmapClient\Tests\Unit\Responses;
 
+use JmapClient\Exceptions\StateMismatchException;
 use JmapClient\Responses\ResponseBundle;
 use JmapClient\Responses\ResponseException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -70,5 +71,19 @@ class ResponseExceptionTest extends TestCase
 
         $this->assertSame($expected, $constant);
         $this->assertSame($constant, $response->type());
+    }
+
+    public function testExceptionIsTheTypedMethodExceptionWithoutThrowing(): void
+    {
+        $previous = new \RuntimeException('cause');
+        $response = new ResponseException(['error', ['type' => ResponseException::STATE_MISMATCH, 'description' => 'state changed'], 'set-1']);
+
+        $exception = $response->exception($previous);
+
+        $this->assertInstanceOf(StateMismatchException::class, $exception);
+        $this->assertSame($response, $exception->getResponse());
+        $this->assertSame('stateMismatch: state changed', $exception->getMessage());
+        $this->assertSame($previous, $exception->getPrevious());
+        $this->assertNotSame($exception, $response->exception(), 'a new exception is built on every call');
     }
 }

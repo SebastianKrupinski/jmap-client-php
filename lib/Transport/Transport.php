@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace JmapClient\Transport;
 
+use JmapClient\Exceptions\ExceptionFactory;
 use JmapClient\Exceptions\RequestException;
 use JmapClient\Exceptions\TransportException;
 use Psr\Http\Client\ClientExceptionInterface;
@@ -186,7 +187,7 @@ class Transport
         }
 
         if ($this->httpErrors && $response->getStatusCode() >= 400) {
-            throw new RequestException($request, $response);
+            throw ExceptionFactory::fromRequestProblem($request, $response);
         }
 
         if (is_resource($sink)) {

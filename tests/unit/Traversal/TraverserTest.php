@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace JmapClient\Tests\Unit\Traversal;
 
 use JmapClient\Client;
+use JmapClient\Exceptions\CannotCalculateChangesException;
 use JmapClient\Exceptions\MethodException;
 use JmapClient\Exceptions\QueryChangedException;
 use JmapClient\Requests\Mail\MailChanges;
@@ -411,7 +412,7 @@ class TraverserTest extends TestCase
             ['error', ['type' => ResponseException::CANNOT_CALCULATE_CHANGES]],
         ];
 
-        $this->expectException(MethodException::class);
+        $this->expectException(CannotCalculateChangesException::class);
         $this->traverser()->changes($this->changes(), 's0');
     }
 

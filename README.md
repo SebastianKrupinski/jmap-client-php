@@ -288,6 +288,8 @@ $state = $changes->state();
 
 `query()` returns pages of ids only and `fetch()` retrieves objects for a known list of ids.
 A `QueryChangedException` is thrown when the query result changes while paging, and a `MethodException` when the server rejects a call.
+When the server can no longer calculate the changes since a state, `changes()` throws a `CannotCalculateChangesException` (a `MethodException`): invalidate what you hold, fetch everything again and follow the changes from the new state.
+`ResponseException::exception()` returns the matching exception without throwing it, should you want to throw one yourself.
 
 ### Working with Contacts
 
@@ -566,6 +568,8 @@ try {
     $result = $response->response(0);
     
     // Check if the response is an error
+    // $result->exception() gives the typed MethodException for it (e.g. StateMismatchException)
+    // without throwing it, so you can throw it or act on its class
     if ($result instanceof ResponseException) {
         $errorType = $result->type(); // e.g., 'unknownMethod', 'invalidArguments'
         $errorMessage = $result->description();
@@ -602,11 +606,16 @@ try {
 
 ### Common JMAP Error Types
 
+Every method error type RFC 8620 defines has its own `MethodException` subclass named after it (`unknownMethod` is an `UnknownMethodException`, `stateMismatch` a `StateMismatchException` and so on), so you can catch the ones you can recover from. A type the library does not know is a plain `MethodException`. `perform()` does not throw these, as the other calls of a request may have succeeded: an error is a `ResponseException` at its position in the bundle, and its `exception()` returns the typed exception for you to throw or inspect. The `Traverser` throws them.
+
+When the server rejects a request as a whole (RFC 8620 section 3.6.1) you get a `RequestException` subclass for its problem type: `UnknownCapabilityException`, `NotJsonException`, `NotRequestException` or `LimitException`, whose `getLimit()` names the limit exceeded (e.g. `maxCallsInRequest`). `getProblem()` returns the problem details the server sent. Any other HTTP error, such as a failed authentication, is a plain `RequestException`.
+
 - **unknownMethod** - The JMAP method is not supported by the server
 - **invalidArguments** - The request contains invalid parameters  
 - **requestTooLarge** - The request payload exceeds server size limits
 - **unsupportedFilter** - The filter criteria is not supported
 - **stateMismatch** - The state parameter doesn't match the current server state
+- **cannotCalculateChanges** - The server can no longer calculate the changes since the state given; fetch everything again
 - **forbidden** - The authenticated user does not have permission
 - **accountNotFound** - The specified account was not found
 - **serverUnavailable** - The server is temporarily unavailable
