@@ -35,9 +35,21 @@ class Traverser
 
     private ?int $objectsInGetLimit = null;
 
+    /**
+     * @param Client $client
+     * @param int|null $pageLimit maximum entries per page, null for no cap.
+     *                            Applies to query and fetch pages, and to change pages when the changes request has no maxChanges.
+     *                            A smaller limit set on a request template is kept, and gets never exceed the server maxObjectsInGet.
+     *
+     * @throws \InvalidArgumentException when the page limit is not positive
+     */
     public function __construct(
         private Client $client,
+        private ?int $pageLimit = null,
     ) {
+        if ($pageLimit !== null && $pageLimit < 1) {
+            throw new \InvalidArgumentException('Page limit must be a positive integer, got ' . $pageLimit);
+        }
     }
 
     /**
@@ -53,6 +65,9 @@ class Traverser
     public function query(RequestQuery $query): QueryResult
     {
         $query = clone $query;
+        if ($this->pageLimit !== null) {
+            $this->limitQueryTo($query, $this->pageLimit);
+        }
         $first = $this->expect($this->client->perform([(clone $query)->tally(true)])->response(0), ResponseQuery::class);
 
         return new QueryResult($first->state(), null, $first->total(), $this->queryPages($query, $first));
@@ -64,7 +79,7 @@ class Traverser
      * The object state is captured before the query runs, so changes made while
      * the pages are retrieved are reported by the next /changes call.
      *
-     * The query page size is capped at maxObjectsInGet, so every page is retrieved by a single get.
+     * The query page size is capped at maxObjectsInGet and the page limit, so every page is retrieved by a single get.
      *
      * @param RequestQuery $query query with filter and sort applied, a smaller limit is kept
      * @param RequestGet $get get request with properties applied
@@ -78,10 +93,7 @@ class Traverser
     {
         $query = clone $query;
         $get = clone $get;
-        $limit = $query->jsonSerialize()[Request::REQUEST_COMMAND]['limit'] ?? null;
-        if ($limit === null || $limit > $this->objectsInGetLimit()) {
-            $query->limitAbsolute(null, $this->objectsInGetLimit());
-        }
+        $this->limitQueryTo($query, $this->objectsInGetLimit());
         $r0 = (clone $get)->target();
         $r1 = (clone $query)->tally(true);
         $r2 = (clone $get)->targetFromRequest($r1, '/ids');
@@ -112,7 +124,7 @@ class Traverser
     /**
      * Retrieve every change since the given state
      *
-     * @param RequestChanges $changes changes request, optionally with maxChanges applied
+     * @param RequestChanges $changes changes request, optionally with maxChanges applied, which takes precedence over the page limit
      * @param string $state state to retrieve the changes since
      *
      * @throws MethodException when the server rejects a call, e.g. cannotCalculateChanges
@@ -120,6 +132,9 @@ class Traverser
     public function changes(RequestChanges $changes, string $state): ChangesResult
     {
         $changes = clone $changes;
+        if ($this->pageLimit !== null && !isset($changes->jsonSerialize()[Request::REQUEST_COMMAND]['maxChanges'])) {
+            $changes->limitRelative($this->pageLimit);
+        }
         $first = $this->expect($this->client->perform([(clone $changes)->state($state)])->response(0), ResponseChanges::class);
 
         return new ChangesResult($this->changesPages($changes, $first));
@@ -217,11 +232,25 @@ class Traverser
         return $page->limit() !== null && count($page->list()) >= $page->limit();
     }
 
+    /**
+     * Apply the limit to the query unless it already has a smaller one
+     */
+    private function limitQueryTo(RequestQuery $query, int $limit): void
+    {
+        $current = $query->jsonSerialize()[Request::REQUEST_COMMAND]['limit'] ?? null;
+        if ($current === null || $current > $limit) {
+            $query->limitAbsolute(null, $limit);
+        }
+    }
+
+    /**
+     * Number of objects retrieved by a single get, the server limit capped by the page limit
+     */
     private function objectsInGetLimit(): int
     {
-        return $this->objectsInGetLimit ??= $this->positiveOr(
-            $this->coreCapability()?->maxObjectsInGet(),
-            self::DEFAULT_OBJECTS_IN_GET,
+        return $this->objectsInGetLimit ??= min(
+            $this->positiveOr($this->coreCapability()?->maxObjectsInGet(), self::DEFAULT_OBJECTS_IN_GET),
+            $this->pageLimit ?? PHP_INT_MAX,
         );
     }
 

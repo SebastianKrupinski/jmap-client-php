@@ -287,6 +287,7 @@ $state = $changes->state();
 ```
 
 `query()` returns pages of ids only and `fetch()` retrieves objects for a known list of ids.
+The optional `pageLimit` constructor argument caps the size of every page, e.g. `new Traverser($client, 100)`. A smaller limit on the query, or a `maxChanges` on the changes request, is kept, and gets never exceed the server `maxObjectsInGet`.
 A `QueryChangedException` is thrown when the query result changes while paging, and a `MethodException` when the server rejects a call.
 When the server can no longer calculate the changes since a state, `changes()` throws a `CannotCalculateChangesException` (a `MethodException`): invalidate what you hold, fetch everything again and follow the changes from the new state.
 `ResponseException::exception()` returns the matching exception without throwing it, should you want to throw one yourself.

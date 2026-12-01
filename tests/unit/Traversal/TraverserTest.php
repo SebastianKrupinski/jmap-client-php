@@ -38,14 +38,14 @@ class TraverserTest extends TestCase
     /** @var list<list<array>> commands of every performed request */
     private array $requests = [];
 
-    private function traverser(): Traverser
+    private function traverser(?int $pageLimit = null): Traverser
     {
         $client = $this->createMock(Client::class);
         $client->method('sessionStatus')->willReturn(true);
         $client->method('sessionData')->willReturnCallback(fn () => $this->session);
         $client->method('perform')->willReturnCallback(fn (array $commands) => $this->respond($commands));
 
-        return new Traverser($client);
+        return new Traverser($client, $pageLimit);
     }
 
     /**
@@ -369,6 +369,88 @@ class TraverserTest extends TestCase
     {
         $this->assertSame([], iterator_to_array($this->traverser()->fetch([], $this->get()), false));
         $this->assertSame([], $this->requests);
+    }
+
+    public function testQueryUsesThePageLimit(): void
+    {
+        $this->useIds(250);
+
+        $result = $this->traverser(100)->query($this->query());
+
+        $this->assertSame($this->ids, $this->idsOf($result->pages()));
+        $this->assertCount(3, $this->requests);
+        $this->assertSame(100, $this->requests[0][0][1]['limit']);
+        $this->assertSame(200, $this->requests[2][0][1]['position']);
+    }
+
+    public function testQueryKeepsASmallerCallerLimitThanThePageLimit(): void
+    {
+        $this->useIds(10);
+
+        $this->traverser(100)->query($this->query()->limitAbsolute(null, 5));
+
+        $this->assertSame(5, $this->requests[0][0][1]['limit']);
+    }
+
+    public function testQueryAndFetchUsesThePageLimit(): void
+    {
+        $this->useIds(250);
+
+        $result = $this->traverser(100)->queryAndFetch($this->query()->limitAbsolute(null, 1000), $this->get());
+
+        $this->assertSame($this->ids, $this->idsOf($result->pages()));
+        $this->assertSame(100, $this->requests[0][1][1]['limit']);
+        $this->assertCount(5, $this->requests);
+    }
+
+    public function testPageLimitDoesNotExceedTheServerGetLimit(): void
+    {
+        $this->useIds(10);
+        $this->session = new Session(['capabilities' => ['urn:ietf:params:jmap:core' => ['maxObjectsInGet' => 200]]]);
+
+        $this->traverser(1000)->queryAndFetch($this->query(), $this->get());
+
+        $this->assertSame(200, $this->requests[0][1][1]['limit']);
+    }
+
+    public function testFetchUsesThePageLimit(): void
+    {
+        $this->useIds(250);
+
+        $pages = iterator_to_array($this->traverser(100)->fetch($this->ids, $this->get()), false);
+
+        $this->assertSame($this->ids, $this->idsOf($pages));
+        $this->assertSame([100, 100, 50], array_map('count', $pages));
+        $this->assertCount(1, $this->requests);
+        $this->assertCount(3, $this->requests[0]);
+    }
+
+    public function testChangesUsesThePageLimit(): void
+    {
+        $this->changes = [
+            ['Email/changes', ['oldState' => 's1', 'newState' => 's2', 'hasMoreChanges' => false]],
+        ];
+
+        iterator_to_array($this->traverser(50)->changes($this->changes(), 's1')->pages(), false);
+
+        $this->assertSame(50, $this->requests[0][0][1]['maxChanges']);
+    }
+
+    public function testChangesKeepsTheCallerMaxChanges(): void
+    {
+        $this->changes = [
+            ['Email/changes', ['oldState' => 's1', 'newState' => 's2', 'hasMoreChanges' => false]],
+        ];
+
+        iterator_to_array($this->traverser(50)->changes($this->changes()->limitRelative(200), 's1')->pages(), false);
+
+        $this->assertSame(200, $this->requests[0][0][1]['maxChanges']);
+    }
+
+    public function testPageLimitMustBePositive(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->traverser(0);
     }
 
     public function testChangesFollowsMoreChanges(): void
