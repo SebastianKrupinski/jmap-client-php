@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 namespace JmapClient\Responses;
 
+use JmapClient\Exceptions\ExceptionFactory;
+use JmapClient\Exceptions\MethodException;
+
 class ResponseException
 {
     public const RESPONSE_OPERATION = 0;
@@ -135,5 +138,16 @@ class ResponseException
     public function description(): string
     {
         return isset($this->_response[self::RESPONSE_OBJECT]['description']) ? $this->_response[self::RESPONSE_OBJECT]['description'] : '';
+    }
+
+    /**
+     * The exception for this error, of the subclass for its type, e.g. StateMismatchException
+     *
+     * It is built on every call and not thrown, so the caller decides whether the error is fatal,
+     * and its stack trace starts where the caller asked for it.
+     */
+    public function exception(?\Throwable $previous = null): MethodException
+    {
+        return ExceptionFactory::fromMethodResponse($this, $previous);
     }
 }

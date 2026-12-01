@@ -262,7 +262,7 @@ class Traverser
     private function expect(mixed $response, string $class): object
     {
         if ($response instanceof ResponseException) {
-            throw new MethodException($response);
+            throw $response->exception();
         }
         if (!$response instanceof $class) {
             throw new \UnexpectedValueException(sprintf('Expected %s response, got %s', $class, get_debug_type($response)));
