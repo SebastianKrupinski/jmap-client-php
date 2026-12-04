@@ -13,6 +13,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use JmapClient\Requests\Mail\MailParameters;
 use JmapClient\Requests\Mail\MailPart;
+use JmapClient\Requests\Mail\MailSet;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -29,6 +30,25 @@ class MailParametersTest extends TestCase
         $this->mail = new MailParameters($parameters);
         $this->mail->bind($parameters);
         $this->parameters = $parameters;
+    }
+
+    public function testKeywordSetIsTrueRemovedIsNull(): void
+    {
+        $this->mail->keyword('$seen');
+        $this->mail->keyword('$flagged', false);
+        $this->mail->draft(false);
+
+        $this->assertSame(['$seen' => true, '$flagged' => null, '$draft' => null], (array) $this->parameters->keywords);
+    }
+
+    public function testPatchRemovesAKeywordWithNull(): void
+    {
+        $set = new MailSet('account');
+        $set->patch('e1', (new MailParameters())->seen()->flagged(false));
+
+        $update = json_decode(json_encode($set->jsonSerialize()), true)[1]['update']['e1'];
+
+        $this->assertSame(['keywords/$seen' => true, 'keywords/$flagged' => null], $update);
     }
 
     public function testIn(): void
@@ -372,7 +392,8 @@ class MailParametersTest extends TestCase
     {
         $this->mail->seen(false);
 
-        $this->assertFalse($this->parameters->keywords->{'$seen'});
+        // cleared, which removes the keyword: null, never false
+        $this->assertNull($this->parameters->keywords->{'$seen'});
     }
 
     public function testFlagged(): void
@@ -400,7 +421,8 @@ class MailParametersTest extends TestCase
     {
         $this->mail->phishing(false);
 
-        $this->assertFalse($this->parameters->keywords->{'$phishing'});
+        // cleared, which removes the keyword: null, never false
+        $this->assertNull($this->parameters->keywords->{'$phishing'});
     }
 
     public function testJunk(): void
@@ -414,6 +436,7 @@ class MailParametersTest extends TestCase
     {
         $this->mail->notjunk(false);
 
-        $this->assertFalse($this->parameters->keywords->{'$notjunk'});
+        // cleared, which removes the keyword: null, never false
+        $this->assertNull($this->parameters->keywords->{'$notjunk'});
     }
 }
