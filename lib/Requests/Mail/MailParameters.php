@@ -189,7 +189,7 @@ class MailParameters extends RequestParameters
 
     public function keyword(MailKeyword|string $name, bool $value = true): static
     {
-        $this->parameterStructured('keywords', $name instanceof MailKeyword ? $name->value : $name, $value);
+        $this->parameterStructured('keywords', $name instanceof MailKeyword ? $name->value : $name, $value ? true : null);
         return $this;
     }
 
