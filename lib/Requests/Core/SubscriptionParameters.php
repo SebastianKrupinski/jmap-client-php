@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace JmapClient\Requests\Core;
 
 use DateTimeInterface;
+use JmapClient\Enums\Core\DataType;
 use JmapClient\Requests\RequestDate;
 use JmapClient\Requests\RequestParameters;
 
@@ -45,9 +46,26 @@ class SubscriptionParameters extends RequestParameters
         return $this;
     }
 
-    public function keys(string $value): static
+    /**
+     * @param string $p256dh P-256 ECDH public key, URL-safe base64 encoded
+     * @param string $auth authentication secret, URL-safe base64 encoded
+     */
+    public function keys(string $p256dh, string $auth): static
     {
-        $this->parameter('keys', $value);
+        $this->parameter('keys', (object)['p256dh' => $p256dh, 'auth' => $auth]);
+        return $this;
+    }
+
+    /**
+     * @param DataType|string ...$value data types to push changes for
+     */
+    public function types(DataType|string ...$value): static
+    {
+        $types = [];
+        foreach ($value as $type) {
+            $types[] = $type instanceof DataType ? $type->value : $type;
+        }
+        $this->parameter('types', $types);
         return $this;
     }
 }

@@ -18,7 +18,7 @@ class Request implements \JsonSerializable
     protected string $_space;
     protected string $_class;
     protected string $_method;
-    protected string $_account;
+    protected ?string $_account = null;
     protected string $_identifier;
     protected string $_operation;
     protected array $_command;
@@ -41,9 +41,6 @@ class Request implements \JsonSerializable
         if ($method !== null) {
             $this->_method = $method;
         }
-        if ($this->_account === null) {
-            $this->_account = 'default';
-        }
         if (!isset($this->_identifier)) {
             $this->_identifier = uniqid();
         }
@@ -57,7 +54,7 @@ class Request implements \JsonSerializable
             $this->_method = 'echo';
         }
         $this->_request[self::REQUEST_OPERATION] = $this->_class . '/' . $this->_method;
-        $this->_request[self::REQUEST_COMMAND] = ['accountId' => $this->_account];
+        $this->_request[self::REQUEST_COMMAND] = $this->_account !== null ? ['accountId' => $this->_account] : [];
         $this->_request[self::REQUEST_IDENTIFIER] = $this->_identifier;
 
         $this->_command = & $this->_request[self::REQUEST_COMMAND];
@@ -101,12 +98,19 @@ class Request implements \JsonSerializable
 
     public function jsonSerialize(): array
     {
+        if ($this->_command === []) {
+            return [
+                self::REQUEST_OPERATION => $this->_request[self::REQUEST_OPERATION],
+                self::REQUEST_COMMAND => new \stdClass(),
+                self::REQUEST_IDENTIFIER => $this->_request[self::REQUEST_IDENTIFIER],
+            ];
+        }
         return $this->_request;
     }
 
     public function jsonEncode(int $flags = 0): string
     {
-        return json_encode($this->_request, JSON_UNESCAPED_SLASHES | $flags);
+        return json_encode($this->jsonSerialize(), JSON_UNESCAPED_SLASHES | $flags);
     }
 
     public function getIdentifier(): string
@@ -120,15 +124,19 @@ class Request implements \JsonSerializable
         $this->_request[self::REQUEST_IDENTIFIER] = $identifier;
     }
 
-    public function getAccount(): string
+    public function getAccount(): ?string
     {
         return $this->_account;
     }
 
-    public function setAccount(string $account): void
+    public function setAccount(?string $account): void
     {
         $this->_account = $account;
-        $this->_command['accountId'] = $account;
+        if ($account !== null) {
+            $this->_command['accountId'] = $account;
+        } else {
+            unset($this->_command['accountId']);
+        }
     }
 
     public function getNamespace(): string

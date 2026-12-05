@@ -28,6 +28,13 @@ class CopyRequestTest extends TestCase
         return json_decode($bundle->jsonEncode(), true, 512, JSON_THROW_ON_ERROR);
     }
 
+    public function testCopyWithoutAccountOmitsBothAccountIds(): void
+    {
+        $request = new MailCopy(null, 'copy-1');
+
+        $this->assertSame('["Email/copy",{},"copy-1"]', $request->jsonEncode());
+    }
+
     public function testMailCopyOverridesMailboxAndKeywords(): void
     {
         $request = new MailCopy('account-1', 'copy-1');
