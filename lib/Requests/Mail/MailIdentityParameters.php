@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace JmapClient\Requests\Mail;
 
+use JmapClient\Enums\Mail\MailSignatureType;
 use JmapClient\Requests\RequestParameters;
 
 class MailIdentityParameters extends RequestParameters
@@ -42,14 +43,12 @@ class MailIdentityParameters extends RequestParameters
         return $this;
     }
 
-    public function signature(string $value, string $type): static
+    public function signature(string $value, MailSignatureType $type): static
     {
-        match ($type) {
-            'plain' => $this->parameter('textSignature', $value),
-            'html' => $this->parameter('htmlSignature', $value),
+        return match ($type) {
+            MailSignatureType::Plain => $this->signaturePlain($value),
+            MailSignatureType::Html => $this->signatureHtml($value),
         };
-
-        return $this;
     }
 
     public function signaturePlain(string $value): static
