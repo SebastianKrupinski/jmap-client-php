@@ -154,8 +154,8 @@ class ArrayObjectCollection extends ArrayObject implements Countable
         if ($this->count() === 0) {
             return null;
         }
-        reset($this->getArrayCopy());
-        return current($this->getArrayCopy());
+        $array = $this->getArrayCopy();
+        return reset($array);
     }
 
     /**
