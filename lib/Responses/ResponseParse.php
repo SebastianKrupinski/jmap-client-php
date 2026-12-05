@@ -38,6 +38,6 @@ class ResponseParse extends Response
 
     public function object(int $position): mixed
     {
-        return (isset($this->_response[self::RESPONSE_OBJECT]['parsed'])) ? $this->_response[self::RESPONSE_OBJECT]['parsed'][$position] : null;
+        return $this->_response[self::RESPONSE_OBJECT]['parsed'][$position] ?? null;
     }
 }

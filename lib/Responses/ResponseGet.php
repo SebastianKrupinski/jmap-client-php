@@ -38,6 +38,6 @@ class ResponseGet extends Response
 
     public function object(int $position): mixed
     {
-        return (isset($this->_response[self::RESPONSE_OBJECT]['list'])) ? $this->_response[self::RESPONSE_OBJECT]['list'][$position] : null;
+        return $this->_response[self::RESPONSE_OBJECT]['list'][$position] ?? null;
     }
 }
