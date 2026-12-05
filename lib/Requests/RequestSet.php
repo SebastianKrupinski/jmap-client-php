@@ -150,18 +150,4 @@ class RequestSet extends Request implements RequestSetInterface
         $this->_command['destroy'][] = $id;
         return $this;
     }
-
-    private function assertUpdateMode(string $id, string $mode): void
-    {
-        if (!isset($this->_updateModes[$id]) || $this->_updateModes[$id] === $mode) {
-            return;
-        }
-
-        throw new \LogicException(sprintf(
-            'Update "%s" is already bound in %s mode and cannot be rebound in %s mode',
-            $id,
-            $this->_updateModes[$id],
-            $mode
-        ));
-    }
 }
