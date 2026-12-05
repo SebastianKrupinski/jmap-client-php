@@ -712,11 +712,12 @@ class Client
         }
 
         // replace command options
-        $location = $this->_ServiceDownloadLocation;
-        $location = str_replace('{accountId}', $account, $location);
-        $location = str_replace('{blobId}', $identifier, $location);
-        $location = str_replace('{type}', $type, $location);
-        $location = str_replace('{name}', $name, $location);
+        $location = $this->buildLocation($this->_ServiceDownloadLocation, [
+            'accountId' => $account,
+            'blobId' => $identifier,
+            'type' => $type,
+            'name' => $name,
+        ]);
 
         // modify specific headers
         $transportHeaders = $this->_transportHeaders;
@@ -746,11 +747,12 @@ class Client
         }
 
         // replace command options
-        $location = $this->_ServiceDownloadLocation;
-        $location = str_replace('{accountId}', $account, $location);
-        $location = str_replace('{blobId}', $identifier, $location);
-        $location = str_replace('{type}', $type, $location);
-        $location = str_replace('{name}', $name, $location);
+        $location = $this->buildLocation($this->_ServiceDownloadLocation, [
+            'accountId' => $account,
+            'blobId' => $identifier,
+            'type' => $type,
+            'name' => $name,
+        ]);
 
         // modify specific headers
         $transportHeaders = $this->_transportHeaders;
@@ -778,7 +780,7 @@ class Client
         }
 
         // replace command options
-        $location = str_replace('{accountId}', $account, $this->_ServiceUploadLocation);
+        $location = $this->buildLocation($this->_ServiceUploadLocation, ['accountId' => $account]);
 
         // modify specific headers
         $transportHeaders = $this->_transportHeaders;
@@ -786,6 +788,19 @@ class Client
 
         // execute request
         return $this->transceive('POST', $location, $transportHeaders, $data)->getBody()->getContents();
+    }
+
+    /**
+     * Builds a location from a session URL template with percent-encoded values
+     */
+    private function buildLocation(string $template, array $variables): string
+    {
+        $replacements = [];
+        foreach ($variables as $name => $value) {
+            $replacements['{' . $name . '}'] = rawurlencode($value);
+        }
+
+        return strtr($template, $replacements);
     }
 
     /**
