@@ -169,6 +169,26 @@ class TransportTest extends TestCase
         $this->assertSame([['GET', 200]], $seen);
     }
 
+    public function testObserverReceivesTransportFailure(): void
+    {
+        $failure = new class ('boom') extends \RuntimeException implements ClientExceptionInterface {};
+        $client = $this->createMock(ClientInterface::class);
+        $client->method('sendRequest')->willThrowException($failure);
+        $seen = [];
+        $transport = $this->transport($client);
+        $transport->observer(function (RequestInterface $request, ?ResponseInterface $response, ?\Throwable $error) use (&$seen): void {
+            $seen[] = [$request->getMethod(), $response, $error];
+        });
+
+        try {
+            $transport->transceive('GET', 'https://example.com/jmap');
+            $this->fail('Expected a TransportException');
+        } catch (TransportException) {
+        }
+
+        $this->assertSame([['GET', null, $failure]], $seen);
+    }
+
     public function testRetainsRequestAndResponseDataWhenEnabled(): void
     {
         $transport = $this->transport($this->clientReturning(

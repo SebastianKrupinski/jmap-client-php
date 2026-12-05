@@ -53,7 +53,7 @@ class ResponseBundle
 
     public function response(int $position): mixed
     {
-        return (isset($this->_responses['methodResponses'])) ? $this->_responses['methodResponses'][$position] : null;
+        return $this->_responses['methodResponses'][$position] ?? null;
     }
 
     public function tally(): int

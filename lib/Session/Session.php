@@ -32,6 +32,8 @@ final class Session
      */
     public function __construct(array $sessionData)
     {
+        // Retain raw data for property access
+        $this->_rawData = $sessionData;
         // Parse capabilities
         $this->_capabilities = new CapabilityCollection($sessionData['capabilities'] ?? []);
         // Parse accounts

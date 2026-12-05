@@ -62,14 +62,13 @@ pass them to the constructor or via setters:
 ```php
 $client = new Client('jmap.example.com:443', $authentication, $psr18Client, $requestFactory, $streamFactory);
 // or
-$client->setHttpClient($psr18Client);
-$client->setRequestFactory($requestFactory);
-$client->setStreamFactory($streamFactory);
+$client->configureTransportClient($psr18Client);
+$client->configureRequestFactory($requestFactory);
+$client->configureStreamFactory($streamFactory);
 ```
 
-> **Note:** TLS verification and proxy settings must be configured on the
-> injected client; `configureTransportVerification()` is deprecated and no longer
-> applies per request.
+> **Note:** TLS verification, proxy and HTTP version settings are configured on the
+> injected client, the library does not set them per request.
 
 ## Quick Start
 
@@ -85,7 +84,6 @@ $client = new Client();
 // Configure transport
 $client->configureTransportMode('https');
 $client->setHost('jmap.example.com:443');
-$client->configureTransportVerification(true);
 
 // Set up authentication
 $auth = new Basic('user@example.com', 'password');
@@ -93,7 +91,7 @@ $client->setAuthentication($auth);
 
 // Connect to the JMAP server
 $session = $client->connect();
-echo "Connected to: " . $session->apiUrl();
+echo "Connected to: " . $session->commandUrl();
 
 // Access the default account for core operations
 $account = $client->sessionAccountDefault();
@@ -115,7 +113,6 @@ use JmapClient\Authentication\Basic;
 $client = new Client();
 $client->configureTransportMode('https');
 $client->setHost('jmap.example.com:443');
-$client->configureTransportVerification(true);
 
 // Basic authentication with username and password
 $auth = new Basic('user@example.com', 'password');
@@ -134,7 +131,6 @@ use JmapClient\Authentication\Bearer;
 $client = new Client();
 $client->configureTransportMode('https');
 $client->setHost('jmap.example.com:443');
-$client->configureTransportVerification(true);
 
 // Bearer token authentication
 $auth = new Bearer('user@example.com', 'your-access-token', 1735689600);
@@ -216,7 +212,7 @@ $request1->sort()->received(false);
 // Construct request to retrieve the message details
 // for the all messages found in the first request 
 $request2 = new MailGet($account->id());
-$request2->targetFromRequest($mailQuery, '/ids');
+$request2->targetFromRequest($request1, '/ids');
 $request2->property('id', 'subject', 'from', 'receivedAt', 'preview', 'bodyStructure', 'bodyValues');
 $request2->bodyText(true);
 $request2->bodyHtml(true);
@@ -231,7 +227,7 @@ $response = $bundle->response(1);
 // Process the resulting messages
 foreach ($response->objects() as $message) {
     echo "Subject: " . ($message->subject() ?? '(no subject)') . "\n";
-    echo "Received: " . ($message->received() ?? 'unknown') . "\n";
+    echo "Received: " . ($message->received()?->format('Y-m-d H:i') ?? 'unknown') . "\n";
     echo "Preview: " . ($message->bodyTextPreview() ?? 'n/a') . "\n";
 
     $from = $message->from();
@@ -344,12 +340,12 @@ $response = $bundle->first();
 // Access contact properties
 foreach ($response->objects() as $contact) {
     if ($contact->name() !== null) {
-        echo "Name: " . json_encode($contact->name()->components()) . "\n";
+        echo "Name: " . ($contact->name()->full() ?? '(no name)') . "\n";
     }
     
     if ($contact->emails() !== null) {
         foreach ($contact->emails() as $email) {
-            echo "  Email: " . $email->email() . " (" . ($email->type() ?? 'personal') . ")\n";
+            echo "  Email: " . $email->address() . " (" . ($email->type() ?? 'personal') . ")\n";
         }
     }
 }
@@ -382,7 +378,7 @@ $response = $bundle->response(1);
 
 // Process all contacts
 foreach ($response->objects() as $contact) {
-    echo $contact->id() . ": " . json_encode($contact->name()) . "\n";
+    echo $contact->id() . ": " . ($contact->name()?->full() ?? '(no name)') . "\n";
 }
 ```
 
@@ -397,8 +393,8 @@ $supportsTasks = $client->sessionCapable('tasks');
 // Get all available capabilities
 $capabilities = $client->sessionCapabilities();
 if ($capabilities !== null) {
-    foreach ($capabilities->objects() as $capability => $data) {
-        echo "Capability: " . $capability . "\n";
+    foreach ($capabilities as $capability) {
+        echo "Capability: " . $capability->id() . "\n";
     }
 }
 ```
@@ -472,7 +468,7 @@ if ($client->sessionStatus()) {
 // Get session data
 $session = $client->sessionData();
 if ($session !== null) {
-    echo "API URL: " . $session->apiUrl() . "\n";
+    echo "API URL: " . $session->commandUrl() . "\n";
     echo "Download URL: " . $session->downloadUrl() . "\n";
     echo "Upload URL: " . $session->uploadUrl() . "\n";
 }
@@ -480,7 +476,7 @@ if ($session !== null) {
 // Get all available accounts
 $accounts = $client->sessionAccounts();
 if ($accounts !== null) {
-    foreach ($accounts->objects() as $account) {
+    foreach ($accounts as $account) {
         echo "Account: " . $account->id() . " (" . $account->name() . ")\n";
     }
 }
@@ -502,14 +498,8 @@ $client->setHost('jmap.example.com:443');
 // Set custom discovery path (if server uses non-standard JMAP endpoint)
 $client->setDiscoveryPath('/.well-known/jmap');
 
-// Enable/disable SSL verification
-$client->configureTransportVerification(true);
-
 // Set custom user agent
 $client->setTransportAgent('MyApplication/1.0');
-
-// Configure transport version (HTTP version)
-$client->configureTransportVersion(2);
 ```
 
 ### Debug Logging
@@ -537,12 +527,11 @@ $responseBody = $client->discloseTransportResponseBody();
 
 ### SSL/TLS Certificate Verification
 
-```php
-// Enable certificate verification (recommended for production)
-$client->configureTransportVerification(true);
+Certificate verification is a setting of the injected PSR-18 client, for example with Guzzle:
 
-// Disable verification (NOT recommended - use only for testing with self-signed certificates)
-$client->configureTransportVerification(false);
+```php
+$http = new \GuzzleHttp\Client(['verify' => true]); // or a CA bundle path
+$client = new Client('jmap.example.com:443', $authentication, $http);
 ```
 
 ## Error Handling
