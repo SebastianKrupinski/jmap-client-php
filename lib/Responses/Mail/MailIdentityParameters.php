@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace JmapClient\Responses\Mail;
 
+use JmapClient\Enums\Mail\MailSignatureType;
 use JmapClient\Responses\ResponseParameters;
 
 class MailIdentityParameters extends ResponseParameters
@@ -38,9 +39,23 @@ class MailIdentityParameters extends ResponseParameters
         return $this->parameter('bcc');
     }
 
-    public function signature(): string|null
+    /**
+     * Without a type, the HTML signature if non-empty, else the text signature
+     */
+    public function signature(?MailSignatureType $type = null): string|null
     {
-        return !empty($this->parameter('htmlSignature')) ?: $this->parameter('textSignature');
+        if ($type !== null) {
+            return match ($type) {
+                MailSignatureType::Plain => $this->signatureText(),
+                MailSignatureType::Html => $this->signatureHtml(),
+            };
+        }
+        $html = $this->signatureHtml();
+        if ($html !== null && $html !== '') {
+            return $html;
+        }
+        $text = $this->signatureText();
+        return $text !== '' ? $text : null;
     }
 
     public function signatureHtml(): string|null
@@ -55,6 +70,6 @@ class MailIdentityParameters extends ResponseParameters
 
     public function deletable(): bool
     {
-        return $this->parameter('mayDelete');
+        return (bool) ($this->parameter('mayDelete') ?? false);
     }
 }
