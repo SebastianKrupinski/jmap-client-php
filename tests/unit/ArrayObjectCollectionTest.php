@@ -39,6 +39,18 @@ class ArrayObjectCollectionTest extends TestCase
         $this->assertNull((new ArrayObjectCollection())->first());
     }
 
+    public function testIteratesKeysAndValues(): void
+    {
+        $collection = new ArrayObjectCollection(['a' => 'one', 'b' => 'two']);
+
+        $seen = [];
+        foreach ($collection as $key => $value) {
+            $seen[$key] = $value;
+        }
+
+        $this->assertSame(['a' => 'one', 'b' => 'two'], $seen);
+    }
+
     public function testLastReturnsLastItem(): void
     {
         $collection = new ArrayObjectCollection(['a' => 'one', 'b' => 'two']);

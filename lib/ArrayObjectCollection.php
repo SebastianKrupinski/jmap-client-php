@@ -25,13 +25,6 @@ class ArrayObjectCollection extends ArrayObject implements Countable
     protected ?string $_itemClass = null;
 
     /**
-     * Internal iterator position
-     *
-     * @var int
-     */
-    private int $_position = 0;
-
-    /**
      * Constructor
      *
      * @param array $items Initial items for the collection
@@ -41,7 +34,6 @@ class ArrayObjectCollection extends ArrayObject implements Countable
     {
         parent::__construct($items, ArrayObject::ARRAY_AS_PROPS);
         $this->_itemClass = $itemClass;
-        $this->_position = 0;
     }
 
     /**
@@ -190,59 +182,5 @@ class ArrayObjectCollection extends ArrayObject implements Countable
     public function values(): array
     {
         return array_values($this->getArrayCopy());
-    }
-
-    /**
-     * Iterator implementation - Rewind to first element
-     */
-    public function rewind(): void
-    {
-        $this->_position = 0;
-    }
-
-    /**
-     * Iterator implementation - Return current element
-     */
-    public function current(): mixed
-    {
-        $array = $this->getArrayCopy();
-        $keys = array_keys($array);
-
-        if (!isset($keys[$this->_position])) {
-            return null;
-        }
-
-        return $array[$keys[$this->_position]];
-    }
-
-    /**
-     * Iterator implementation - Return current key
-     */
-    public function key(): mixed
-    {
-        $keys = array_keys($this->getArrayCopy());
-
-        if (!isset($keys[$this->_position])) {
-            return null;
-        }
-
-        return $keys[$this->_position];
-    }
-
-    /**
-     * Iterator implementation - Move to next element
-     */
-    public function next(): void
-    {
-        $this->_position++;
-    }
-
-    /**
-     * Iterator implementation - Check if current position is valid
-     */
-    public function valid(): bool
-    {
-        $keys = array_keys($this->getArrayCopy());
-        return isset($keys[$this->_position]);
     }
 }
