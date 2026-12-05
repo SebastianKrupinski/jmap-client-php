@@ -18,8 +18,6 @@ use JmapClient\Authentication\IAuthentication;
 use JmapClient\Authentication\IAuthenticationCookie;
 use JmapClient\Authentication\IAuthenticationCustom;
 use JmapClient\Authentication\IAuthenticationJsonBasic;
-use JmapClient\Authentication\JsonBasic;
-use JmapClient\Authentication\None;
 use JmapClient\Requests\RequestBundle;
 use JmapClient\Requests\RequestClasses;
 use JmapClient\Responses\ResponseBundle;
@@ -422,14 +420,8 @@ class Client
         if ($reset) {
             $this->_transport = null;
         }
-        // set service no authentication
-        if ($this->_ServiceAuthentication instanceof None) {
-            unset($this->_transportHeaders['Authorization']);
-        }
-        // set service json basic authentication
-        if ($this->_ServiceAuthentication instanceof JsonBasic) {
-            unset($this->_transportHeaders['Authorization']);
-        }
+        // clear any header left by a previous authentication, only basic and bearer set one
+        unset($this->_transportHeaders['Authorization']);
         // set service basic authentication
         if ($this->_ServiceAuthentication instanceof Basic) {
             $this->_transportHeaders['Authorization'] = 'Basic ' . base64_encode($this->_ServiceAuthentication->getId() . ':' . $this->_ServiceAuthentication->getSecret());
@@ -599,7 +591,7 @@ class Client
         }
 
         $headers = $this->_transportHeaders;
-        unset($headers['Authentication']);
+        unset($headers['Authorization']);
 
         $response = $this->transceive('GET', $location, $headers, null, ['allow_redirects' => true]);
         $responseData = json_decode($response->getBody()->getContents(), true, 512, JSON_THROW_ON_ERROR);
