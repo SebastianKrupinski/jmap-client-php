@@ -15,6 +15,30 @@ use PHPUnit\Framework\TestCase;
 
 class RequestTest extends TestCase
 {
+    public function testRequestWithAccountCarriesAccountId(): void
+    {
+        $request = new MailGet('account-1', 'get-1');
+
+        $this->assertSame('["Email/get",{"accountId":"account-1"},"get-1"]', $request->jsonEncode());
+    }
+
+    public function testRequestWithoutAccountEncodesAnEmptyCommandObject(): void
+    {
+        $request = new MailGet(null, 'get-1');
+
+        $this->assertNull($request->getAccount());
+        $this->assertSame('["Email/get",{},"get-1"]', $request->jsonEncode());
+    }
+
+    public function testSetAccountAddsAccountId(): void
+    {
+        $request = new MailGet(null, 'get-1');
+        $request->setAccount('account-1');
+
+        $this->assertSame('account-1', $request->getAccount());
+        $this->assertSame('["Email/get",{"accountId":"account-1"},"get-1"]', $request->jsonEncode());
+    }
+
     public function testCloneCopiesTheCommand(): void
     {
         $original = new MailQuery('account');

@@ -31,4 +31,27 @@ class SubscriptionSet extends RequestSet
     {
         return parent::create($id, $object);
     }
+
+    /**
+     * Update a push subscription
+     *
+     * @param string $id Subscription identifier
+     * @param SubscriptionParameters|null $object Subscription parameters object
+     * @return SubscriptionParameters The subscription parameters for method chaining
+     */
+    public function update(string $id, mixed $object = null): SubscriptionParameters
+    {
+        return parent::update($id, $object);
+    }
+
+    /**
+     * Delete a push subscription
+     *
+     * @param string $id Subscription identifier
+     * @return self
+     */
+    public function delete(string $id): static
+    {
+        return parent::delete($id);
+    }
 }

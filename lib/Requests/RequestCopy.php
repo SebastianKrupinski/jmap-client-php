@@ -28,7 +28,9 @@ class RequestCopy extends Request
     public function __construct(?string $account = null, ?string $identifier = null, ?string $space = null, ?string $class = null, ?string $method = null)
     {
         parent::__construct($account, $identifier, $space, $class, $method);
-        $this->_command['fromAccountId'] = $this->_account;
+        if ($this->_account !== null) {
+            $this->_command['fromAccountId'] = $this->_account;
+        }
     }
 
     /**

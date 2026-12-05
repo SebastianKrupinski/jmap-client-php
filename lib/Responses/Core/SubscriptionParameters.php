@@ -40,8 +40,23 @@ class SubscriptionParameters extends ResponseParameters
         return $this->parameter('verificationCode');
     }
 
-    public function keys(): string|null
+    /**
+     * @return array{p256dh: string, auth: string}|null
+     */
+    public function keys(): array|null
     {
-        return $this->parameter('keys');
+        $keys = $this->parameter('keys');
+        if (!is_array($keys) || !is_string($keys['p256dh'] ?? null) || !is_string($keys['auth'] ?? null)) {
+            return null;
+        }
+        return ['p256dh' => $keys['p256dh'], 'auth' => $keys['auth']];
+    }
+
+    /**
+     * @return array<int, string>|null data type names changes are pushed for, null for all types
+     */
+    public function types(): array|null
+    {
+        return $this->parameter('types');
     }
 }
