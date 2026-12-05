@@ -332,27 +332,26 @@ class Transport
         }
 
         // a null response indicates a transport-level failure with no response
-        if ($response === null) {
-            return;
-        }
-
-        // retain response code
-        $this->responseCode = $response->getStatusCode();
-        // retain response header
-        if ($this->retainResponseHeader) {
-            $this->responseHeaderData = $response->getHeaders();
-        }
-        // retain/log response body
-        if ($this->retainResponseBody || $this->logState) {
-            [$message, $contentType] = $this->captureContents($response);
-            if ($this->retainResponseBody && $message !== null) {
-                $this->responseBodyData = $message;
+        if ($response !== null) {
+            // retain response code
+            $this->responseCode = $response->getStatusCode();
+            // retain response header
+            if ($this->retainResponseHeader) {
+                $this->responseHeaderData = $response->getHeaders();
             }
-            if ($this->logState) {
-                $this->log('response', $message, $response->getStatusCode(), $request->getMethod(), (string)$request->getUri(), $contentType, $transactionId);
+            // retain/log response body
+            if ($this->retainResponseBody || $this->logState) {
+                [$message, $contentType] = $this->captureContents($response);
+                if ($this->retainResponseBody && $message !== null) {
+                    $this->responseBodyData = $message;
+                }
+                if ($this->logState) {
+                    $this->log('response', $message, $response->getStatusCode(), $request->getMethod(), (string)$request->getUri(), $contentType, $transactionId);
+                }
             }
         }
 
+        // notified of every exchange, including failures where no response was received
         if ($this->observer !== null) {
             ($this->observer)($request, $response, $error);
         }
