@@ -72,15 +72,28 @@ class TaskListSet extends RequestSet
     }
 
     /**
-     * Set whether to remove events when deleting the task list
+     * Set whether to remove the tasks when deleting the task list
      *
-     * @param bool $value Whether to remove events on destruction
+     * @param bool $value Whether to remove tasks on destruction
      *
      * @return self
      */
     public function deleteContents(bool $value): static
     {
-        $this->_command['onDestroyRemoveEvents'] = $value;
+        $this->_command['onDestroyRemoveTasks'] = $value;
+        return $this;
+    }
+
+    /**
+     * Make a task list the default once every change succeeded (onSuccessSetIsDefault)
+     *
+     * @param string|null $id Task list identifier, or "#" and the creation id of a new one
+     *
+     * @return self
+     */
+    public function defaultOnSuccess(?string $id): static
+    {
+        $this->_command['onSuccessSetIsDefault'] = $id;
         return $this;
     }
 }

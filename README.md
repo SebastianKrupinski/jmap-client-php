@@ -382,6 +382,62 @@ foreach ($response->objects() as $contact) {
 }
 ```
 
+### Working with Tasks
+
+Task support follows [draft-ietf-jmap-tasks-07](https://datatracker.ietf.org/doc/draft-ietf-jmap-tasks/); tasks are JSCalendar Task objects.
+
+#### Creating a Task
+
+```php
+use JmapClient\Enums\Tasks\TaskProgress;
+use JmapClient\Requests\Tasks\TaskListGet;
+use JmapClient\Requests\Tasks\TaskSet;
+
+$account = $client->sessionAccountDefault('tasks');
+$accountId = $account->id();
+
+// Find the default task list
+$lists = $client->perform([new TaskListGet($accountId)])->first();
+$listId = null;
+foreach ($lists->objects() as $list) {
+    if ($list->default()) {
+        $listId = $list->id();
+    }
+}
+
+// Create a task in it
+$request = new TaskSet($accountId);
+$request->create('new-task')
+    ->in($listId)
+    ->label('File taxes')
+    ->due(new DateTimeImmutable('2026-12-31 17:00:00'))
+    ->timezone('Europe/Berlin')
+    ->progress(TaskProgress::NeedsAction);
+
+$response = $client->perform([$request])->first();
+$taskId = $response->createSuccess('new-task')['id'] ?? null;
+```
+
+#### Listing Open Tasks
+
+```php
+use JmapClient\Requests\Tasks\TaskGet;
+use JmapClient\Requests\Tasks\TaskQuery;
+
+$query = new TaskQuery($accountId);
+$query->filter()->in($listId)->progress(TaskProgress::NeedsAction, TaskProgress::InProcess);
+$query->sort()->due(true);
+
+$get = new TaskGet($accountId);
+$get->targetFromRequest($query, '/ids');
+
+$bundle = $client->perform([$query, $get]);
+
+foreach ($bundle->response(1)->objects() as $task) {
+    echo $task->label() . ' due ' . $task->due()?->format('Y-m-d H:i') . "\n";
+}
+```
+
 ### Server Capability Detection
 
 ```php

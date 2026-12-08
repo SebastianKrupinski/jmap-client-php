@@ -35,4 +35,14 @@ class TaskQuery extends RequestQuery
 
         return $this;
     }
+
+    /**
+     * Return each occurrence of recurring tasks, the filter must be one condition with after and before
+     */
+    public function expandRecurrences(bool $value): static
+    {
+        $this->_command['expandRecurrences'] = $value;
+
+        return $this;
+    }
 }
