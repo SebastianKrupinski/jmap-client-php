@@ -9,8 +9,12 @@ declare(strict_types=1);
 
 namespace JmapClient\Requests\Tasks;
 
+use JmapClient\Requests\Calendar\EventNotificationParameters;
 use JmapClient\Requests\RequestParameters;
 
+/**
+ * TaskList object (draft-ietf-jmap-tasks-07 Section 3), isDefault is server-set, see TaskListSet::defaultOnSuccess()
+ */
 class TaskListParameters extends RequestParameters
 {
     public function __construct(&$parameters = null)
@@ -60,13 +64,6 @@ class TaskListParameters extends RequestParameters
         return $this;
     }
 
-    public function default(bool $value): static
-    {
-        $this->parameter('isDefault', $value);
-
-        return $this;
-    }
-
     public function timezone(string $value): static
     {
         $this->parameter('timeZone', $value);
@@ -74,10 +71,47 @@ class TaskListParameters extends RequestParameters
         return $this;
     }
 
-    public function sharees(string ...$value): static
+    /**
+     * Get or create the rights of a sharee (shareWith)
+     *
+     * @param string $id principal id of the sharee
+     * @param TaskListPermissions|null $permissions optional rights to bind
+     */
+    public function sharees(string $id, ?TaskListPermissions $permissions = null): TaskListPermissions
     {
-        $this->parameter('shareWith', $value);
+        if (!isset($this->_parameters->shareWith) || !is_object($this->_parameters->shareWith)) {
+            $this->_parameters->shareWith = new \stdClass();
+        }
+        if ($permissions !== null) {
+            $permissions->bind($this->_parameters->shareWith->$id);
+        } elseif (!isset($this->_parameters->shareWith->$id)) {
+            $this->_parameters->shareWith->$id = new \stdClass();
+        }
 
-        return $this;
+        return new TaskListPermissions($this->_parameters->shareWith->$id);
+    }
+
+    /**
+     * Get or create a default alert for tasks with a time, its trigger must not be absolute
+     */
+    public function defaultAlertsWithTime(string $id): EventNotificationParameters
+    {
+        if (!isset($this->_parameters->defaultAlertsWithTime?->$id)) {
+            $this->parameterStructured('defaultAlertsWithTime', $id, new \stdClass());
+        }
+
+        return new EventNotificationParameters($this->_parameters->defaultAlertsWithTime->$id);
+    }
+
+    /**
+     * Get or create a default alert for tasks without a time, its trigger must not be absolute
+     */
+    public function defaultAlertsWithoutTime(string $id): EventNotificationParameters
+    {
+        if (!isset($this->_parameters->defaultAlertsWithoutTime?->$id)) {
+            $this->parameterStructured('defaultAlertsWithoutTime', $id, new \stdClass());
+        }
+
+        return new EventNotificationParameters($this->_parameters->defaultAlertsWithoutTime->$id);
     }
 }

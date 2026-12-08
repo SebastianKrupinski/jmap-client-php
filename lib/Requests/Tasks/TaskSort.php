@@ -40,4 +40,39 @@ class TaskSort extends RequestSort
 
         return $this;
     }
+
+    public function due(bool $value = false): static
+    {
+        $this->condition('due', $value);
+
+        return $this;
+    }
+
+    public function order(bool $value = false): static
+    {
+        $this->condition('sortOrder', $value);
+
+        return $this;
+    }
+
+    public function priority(bool $value = false): static
+    {
+        $this->condition('priority', $value);
+
+        return $this;
+    }
+
+    public function progress(bool $value = false): static
+    {
+        $this->condition('progress', $value);
+
+        return $this;
+    }
+
+    public function percentComplete(bool $value = false): static
+    {
+        $this->condition('percentComplete', $value);
+
+        return $this;
+    }
 }

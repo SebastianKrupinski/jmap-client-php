@@ -10,26 +10,38 @@ declare(strict_types=1);
 namespace JmapClient\Requests\Tasks;
 
 use DateTimeInterface;
+use JmapClient\Requests\Calendar\EventRecurrenceRuleParameters;
 use JmapClient\Requests\RequestDate;
-use JmapClient\Requests\RequestParameters;
 
-class TaskParameters extends RequestParameters
+/**
+ * Task object (draft-ietf-jmap-tasks-07 Section 4)
+ */
+class TaskParameters extends TaskCommonParameters
 {
     public function __construct(&$parameters = null)
     {
         parent::__construct($parameters);
+        $this->parameter('@type', 'Task');
     }
 
-    public function type(): string
+    /**
+     * Set the JSCalendar type of the object, "Task"
+     */
+    public function type(string $value): static
     {
-        return 'application/jstask+json;type=task';
+        $this->parameter('@type', $value);
+
+        return $this;
     }
 
     /* Metadata Properties */
 
+    /**
+     * Add a task list the task belongs to (taskListIds)
+     */
     public function in(string $value): static
     {
-        $this->parameterStructured('taskListId', $value, true);
+        $this->parameterStructured('taskListIds', $value, true);
 
         return $this;
     }
@@ -53,5 +65,58 @@ class TaskParameters extends RequestParameters
         $this->parameter('updated', RequestDate::utc($value));
 
         return $this;
+    }
+
+    /**
+     * Set the position of the task among others (sortOrder)
+     */
+    public function order(int $value): static
+    {
+        $this->parameter('sortOrder', $value);
+
+        return $this;
+    }
+
+    /**
+     * Use the default alerts of the task list in place of the task's own
+     */
+    public function useDefaultAlerts(bool $value): static
+    {
+        $this->parameter('useDefaultAlerts', $value);
+
+        return $this;
+    }
+
+    /* Scheduling Properties */
+
+    /**
+     * Get or create the recurrence rule, a recurring task needs a start
+     */
+    public function recurrenceRule(): EventRecurrenceRuleParameters
+    {
+        if (!isset($this->_parameters->recurrenceRule)) {
+            $this->_parameters->recurrenceRule = new \stdClass();
+        }
+
+        return new EventRecurrenceRuleParameters($this->_parameters->recurrenceRule);
+    }
+
+    /**
+     * Get or create the override of the occurrence at the given date
+     *
+     * @param DateTimeInterface $date start of the occurrence, its wall clock time is the recurrence id
+     * @param TaskMutationParameters|null $object optional override to bind
+     */
+    public function recurrenceMutations(DateTimeInterface $date, ?TaskMutationParameters $object = null): TaskMutationParameters
+    {
+        $id = RequestDate::local($date);
+        if (!isset($this->_parameters->recurrenceOverrides->$id)) {
+            $this->parameterStructured('recurrenceOverrides', $id, new \stdClass());
+        }
+        if ($object !== null) {
+            $object->bind($this->_parameters->recurrenceOverrides->$id);
+        }
+
+        return new TaskMutationParameters($this->_parameters->recurrenceOverrides->$id);
     }
 }
