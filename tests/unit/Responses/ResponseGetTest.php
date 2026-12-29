@@ -28,4 +28,15 @@ class ResponseGetTest extends TestCase
         $this->assertSame([], (new ResponseGet(['Mailbox/get', ['list' => [], 'notFound' => null], 'get-1']))->notFound());
         $this->assertSame([], (new ResponseGet(['Mailbox/get', ['list' => []], 'get-1']))->notFound());
     }
+
+    public function testMissingList(): void
+    {
+        set_error_handler(static fn (int $severity, string $message): bool => throw new \ErrorException($message, 0, $severity));
+        try {
+            $this->assertSame([], (new ResponseGet(['Mailbox/get', [], 'get-1']))->objects());
+            $this->assertSame([], (new ResponseGet(['Mailbox/get', ['list' => null], 'get-1']))->objects());
+        } finally {
+            restore_error_handler();
+        }
+    }
 }

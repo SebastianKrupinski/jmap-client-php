@@ -27,13 +27,19 @@ class EventNotificationParameters extends ResponseParameters
         return is_string($value) ? (EventAlertAction::tryFrom($value) ?? $value) : null;
     }
 
+    /**
+     * Returns the trigger parameters object for its type, null if it is missing
+     */
     public function trigger(): mixed
     {
-        $trigger = $this->parameter('trigger') ?? [];
-        return match ($trigger['@type']) {
+        $trigger = $this->parameter('trigger');
+        if (!is_array($trigger)) {
+            return null;
+        }
+        return match ($trigger['@type'] ?? null) {
             'AbsoluteTrigger' => new EventNotificationTriggerAbsoluteParameters($trigger),
             'OffsetTrigger' => new EventNotificationTriggerRelativeParameters($trigger),
-            'UnknownTrigger' => new EventNotificationTriggerRelativeParameters($trigger),
+            default => new EventNotificationTriggerUnknownParameters($trigger),
         };
     }
 

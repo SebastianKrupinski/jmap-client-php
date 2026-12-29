@@ -26,7 +26,8 @@ class ContactEmailParameters extends ResponseParameters
 
     public function priority(): int|null
     {
-        return $this->parameter('pref');
+        $value = $this->parameter('pref');
+        return $value !== null ? (int)$value : null;
     }
 
     public function label(): string|null
