@@ -618,4 +618,45 @@ class EventTest extends TestCase
         $lastDescending = $descendingResults[count($descendingResults) - 1];
         $this->assertSame($firstAscending, $lastDescending);
     }
+
+    public function testEventQueryExpandsRecurrences(): void
+    {
+        // construct create request for an event repeating daily from 2025-11-17
+        $data = $this->generateEventData('recurring_part_day_daily');
+        [$r0, $createId] = $this->buildEventRequest($this->calendarId, $data);
+
+        // transceive
+        $bundle = $this->client->perform([$r0]);
+        $eventId = $bundle->first()->createSuccess($createId)['id'];
+
+        // construct query request covering three occurrences
+        $r1 = new EventQueryRequest($this->account->id());
+        $r1->filter()
+            ->in($this->calendarId)
+            ->after(new DateTime('2025-11-18 00:00:00'))
+            ->before(new DateTime('2025-11-21 00:00:00'));
+        $r1->expandRecurrences(true);
+
+        // transceive
+        $bundle = $this->client->perform([$r1]);
+
+        // verify query response
+        $this->assertInstanceOf(EventQueryResponse::class, $bundle->first());
+        $occurrences = $bundle->first()->list();
+        $this->assertCount(3, $occurrences);
+
+        // verify the occurrences belong to the stored event
+        $r2 = new EventGetRequest($this->account->id());
+        $r2->target(...$occurrences);
+        $r2->property('id', 'baseEventId', 'recurrenceId');
+        $bundle = $this->client->perform([$r2]);
+        $this->assertInstanceOf(EventGetResponse::class, $bundle->first());
+        $dates = [];
+        foreach ($bundle->first()->objects() as $occurrence) {
+            $this->assertSame($eventId, $occurrence->baseEventId());
+            $dates[] = $occurrence->recurrenceId()?->format('Y-m-d H:i');
+        }
+        sort($dates);
+        $this->assertSame(['2025-11-18 10:00', '2025-11-19 10:00', '2025-11-20 10:00'], $dates);
+    }
 }

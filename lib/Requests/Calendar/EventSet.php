@@ -69,4 +69,13 @@ class EventSet extends RequestSet
     {
         return parent::delete($id);
     }
+
+    /**
+     * Send invitations, updates, cancellations or replies for the changes, servers do not by default
+     */
+    public function sendSchedulingMessages(bool $value): static
+    {
+        $this->_command['sendSchedulingMessages'] = $value;
+        return $this;
+    }
 }

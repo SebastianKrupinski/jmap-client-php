@@ -40,4 +40,17 @@ class EventParametersTest extends TestCase
         $this->assertSame('mailto:jane@example.com', (new EventParameters(['organizerCalendarAddress' => 'mailto:jane@example.com']))->organizer());
         $this->assertNull((new EventParameters([]))->organizer());
     }
+
+    public function testOccurrence(): void
+    {
+        $event = new EventParameters(['baseEventId' => 'e1', 'recurrenceId' => '2026-12-14T09:00:00', 'timeZone' => 'Europe/Berlin']);
+        $this->assertSame('e1', $event->baseEventId());
+        $this->assertSame('2026-12-14T09:00:00+01:00', $event->recurrenceId()->format('c'));
+
+        $event = new EventParameters(['recurrenceId' => '2026-12-14T09:00:00', 'recurrenceIdTimeZone' => 'America/Toronto', 'timeZone' => 'Europe/Berlin']);
+        $this->assertSame('2026-12-14T09:00:00-05:00', $event->recurrenceId()->format('c'));
+
+        $this->assertNull((new EventParameters([]))->baseEventId());
+        $this->assertNull((new EventParameters([]))->recurrenceId());
+    }
 }

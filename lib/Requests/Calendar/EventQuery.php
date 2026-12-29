@@ -34,4 +34,13 @@ class EventQuery extends RequestQuery
         $this->_command['timeZone'] = $value->getName();
         return $this;
     }
+
+    /**
+     * Return each occurrence of recurring events, the filter must be one condition with after and before
+     */
+    public function expandRecurrences(bool $value): static
+    {
+        $this->_command['expandRecurrences'] = $value;
+        return $this;
+    }
 }

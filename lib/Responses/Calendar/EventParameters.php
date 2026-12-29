@@ -48,6 +48,14 @@ class EventParameters extends EventCommonParameters
         return ResponseDate::utc($this->parameter('updated'));
     }
 
+    /**
+     * Id of the stored event an expanded occurrence comes from, null for stored events
+     */
+    public function baseEventId(): string|null
+    {
+        return $this->parameter('baseEventId');
+    }
+
     /* Scheduling Properties */
 
     public function organizer(): string|null
@@ -61,6 +69,14 @@ class EventParameters extends EventCommonParameters
             return new EventRecurrenceRuleParameters($this->parameter('recurrenceRule'));
         }
         return null;
+    }
+
+    /**
+     * Recurrence id of a single occurrence, in its own time zone or else that of the event
+     */
+    public function recurrenceId(): DateTimeImmutable|null
+    {
+        return ResponseDate::local($this->parameter('recurrenceId'), $this->parameter('recurrenceIdTimeZone') ?? $this->parameter('timeZone'));
     }
 
     public function recurrenceExclusions(): array
