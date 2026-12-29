@@ -58,8 +58,9 @@ class EventParametersTest extends TestCase
     public function testMissingValues(): void
     {
         $this->assertSame([], (new EventParameters([]))->localizations());
-        $this->assertSame(0, (new EventParameters([]))->priority());
-        $this->assertSame(1, (new EventParameters(['priority' => 1]))->priority());
+        $this->assertNull((new EventParameters([]))->priority());
+        $this->assertSame(0, (new EventParameters(['priority' => 0]))->priority());
+        $this->assertSame(1, (new EventParameters(['priority' => '1']))->priority());
         $this->assertSame([], (new EventPhysicalLocationParameters([]))->attributes());
         $this->assertSame([], (new EventPhysicalLocationParameters([]))->links());
     }

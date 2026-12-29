@@ -75,12 +75,9 @@ class EventCommonParameters extends ResponseParameters
         return (bool)$this->parameter('showWithoutTime');
     }
 
-    /**
-     * Returns the priority from 1 (highest) to 9 (lowest), 0 when undefined or missing
-     */
     public function priority(): int|null
     {
-        return (int)$this->parameter('priority');
+        return $this->parameter('priority') !== null ? (int)$this->parameter('priority') : null;
     }
 
     public function privacy(): EventPrivacy|string|null
