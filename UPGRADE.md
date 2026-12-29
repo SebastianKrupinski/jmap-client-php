@@ -99,6 +99,12 @@ set on the event itself, not on a changed occurrence (`EventMutationParameters`)
 
 Reading is not affected: `roles()` and `replies()` of event responses still return what older servers send.
 
+### Parsed messages are looked up by blob id
+
+`object()` of the `MailParse` response takes the blob id the message was parsed from instead of a position.
+A position never matched, as the server returns the messages keyed by blob id.
+`notFound()` and `notParsable()` list the blob ids that failed.
+
 ### New
 
 - `notFound()` of get responses returns the ids the server did not find.
