@@ -94,19 +94,4 @@ class EventParticipantParameters extends RequestParameters
         $this->parameter('isOwner', $value);
         return $this;
     }
-
-    /**
-     * @deprecated replaced by role() and owner() in draft-ietf-calext-jscalendarbis
-     */
-    public function roles(EventParticipantRole|string ...$values): static
-    {
-        if ($values === []) {
-            return $this;
-        }
-        foreach ($values as $value) {
-            $collection[$value instanceof EventParticipantRole ? $value->value : $value] = true;
-        }
-        $this->parameter('roles', (object)$collection);
-        return $this;
-    }
 }

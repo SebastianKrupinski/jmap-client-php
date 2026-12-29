@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace JmapClient\Responses\Mail;
 
+use JmapClient\Exceptions\ExceptionFactory;
+use JmapClient\Exceptions\ObjectException;
 use JmapClient\Responses\Response;
 use JmapClient\Responses\ResponseClasses;
 
@@ -46,15 +48,16 @@ class MailMdnSend extends Response
     }
 
     /**
-     * @return array<array<string,mixed>> errors keyed by creation id
+     * @return array<ObjectException> errors keyed by creation id, not thrown
      */
     public function sendFailures(): array
     {
-        return $this->_response[self::RESPONSE_OBJECT]['notSent'] ?? [];
+        return array_map(ExceptionFactory::fromObjectError(...), $this->_response[self::RESPONSE_OBJECT]['notSent'] ?? []);
     }
 
-    public function sendFailure(string $id): array|null
+    public function sendFailure(string $id): ObjectException|null
     {
-        return $this->_response[self::RESPONSE_OBJECT]['notSent'][$id] ?? null;
+        $error = $this->_response[self::RESPONSE_OBJECT]['notSent'][$id] ?? null;
+        return $error !== null ? ExceptionFactory::fromObjectError($error) : null;
     }
 }

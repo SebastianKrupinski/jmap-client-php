@@ -71,7 +71,7 @@ class ContactCopyTest extends TestCase
         // transceive
         $bundle = $this->owner->perform([$r0]);
         $result = $bundle->first()->createSuccess($bookId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($bookId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($bookId)?->getError()));
         $this->ownerAddressBookId = $result['id'];
 
         // construct create request for the contact in the shared address book
@@ -85,7 +85,7 @@ class ContactCopyTest extends TestCase
         // transceive
         $bundle = $this->owner->perform([$r1]);
         $result = $bundle->first()->createSuccess($contactId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($contactId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($contactId)?->getError()));
         $sourceId = $result['id'];
 
         // reconnect as the first user and create the destination address book
@@ -111,7 +111,7 @@ class ContactCopyTest extends TestCase
         $this->assertInstanceOf(ContactCopyResponse::class, $response, $this->describeError($response));
         $this->assertEquals($sharedAccount->id(), $response->sourceAccount());
         $result = $response->createSuccess($copyId);
-        $this->assertNotNull($result, json_encode($response->createFailure($copyId)));
+        $this->assertNotNull($result, json_encode($response->createFailure($copyId)?->getError()));
         $this->assertArrayHasKey('id', $result);
 
         // verify the copy is in the destination address book

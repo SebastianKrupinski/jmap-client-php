@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace JmapClient\Responses\Sieve;
 
+use JmapClient\Exceptions\ExceptionFactory;
+use JmapClient\Exceptions\ObjectException;
 use JmapClient\Responses\Response;
 
 /**
@@ -22,13 +24,12 @@ class ScriptValidate extends Response
     }
 
     /**
-     * SetError describing why the script is invalid, with type and description
-     *
-     * @return array{type?:string,description?:string}|null
+     * Returns why the script is invalid as a typed exception without throwing it, null if it is valid
      */
-    public function error(): array|null
+    public function error(): ObjectException|null
     {
-        return $this->_response[self::RESPONSE_OBJECT]['error'] ?? null;
+        $error = $this->_response[self::RESPONSE_OBJECT]['error'] ?? null;
+        return $error !== null ? ExceptionFactory::fromObjectError($error) : null;
     }
 
     /**
@@ -36,11 +37,11 @@ class ScriptValidate extends Response
      */
     public function errorType(): string|null
     {
-        return $this->error()['type'] ?? null;
+        return $this->error()?->getError()['type'] ?? null;
     }
 
     public function errorDescription(): string|null
     {
-        return $this->error()['description'] ?? null;
+        return $this->error()?->getError()['description'] ?? null;
     }
 }

@@ -78,10 +78,10 @@ class MailSubmissionTest extends TestCase
         // transceive
         $bundle = $this->client->perform([$r0, $r1]);
         $result = $bundle->response(0)->createSuccess($identityId);
-        $this->assertNotNull($result, json_encode($bundle->response(0)->createFailure($identityId)));
+        $this->assertNotNull($result, json_encode($bundle->response(0)->createFailure($identityId)?->getError()));
         $this->identityId = $result['id'];
         $result = $bundle->response(1)->createSuccess($mailboxId);
-        $this->assertNotNull($result, json_encode($bundle->response(1)->createFailure($mailboxId)));
+        $this->assertNotNull($result, json_encode($bundle->response(1)->createFailure($mailboxId)?->getError()));
         $this->mailboxId = $result['id'];
 
         // construct create request for the message
@@ -97,7 +97,7 @@ class MailSubmissionTest extends TestCase
         // transceive
         $bundle = $this->client->perform([$r2]);
         $result = $bundle->first()->createSuccess($emailId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($emailId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($emailId)?->getError()));
         return $result['id'];
     }
 
@@ -120,7 +120,7 @@ class MailSubmissionTest extends TestCase
         $response = $bundle->first();
         $this->assertNotInstanceOf(ResponseException::class, $response, $response instanceof ResponseException ? $response->type() . ': ' . $response->description() : '');
         $result = $response->createSuccess($submissionId);
-        $this->assertNotNull($result, json_encode($response->createFailure($submissionId)));
+        $this->assertNotNull($result, json_encode($response->createFailure($submissionId)?->getError()));
         return $result['id'];
     }
 
@@ -163,7 +163,7 @@ class MailSubmissionTest extends TestCase
         // transceive
         $bundle = $this->client->perform([$r0]);
         $response = $bundle->first();
-        $this->assertNotNull($response->updateSuccess($submissionId), json_encode($response->updateFailure($submissionId)));
+        $this->assertNotNull($response->updateSuccess($submissionId), json_encode($response->updateFailure($submissionId)?->getError()));
 
         // verify the submission is canceled
         $this->assertSame(MailSubmissionUndoStatus::Canceled, $this->fetch($submissionId)->undoStatus());

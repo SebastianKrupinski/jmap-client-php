@@ -41,7 +41,7 @@ class MailImportTest extends TestCase
         // transceive
         $bundle = $this->client->perform([$r0]);
         $result = $bundle->first()->createSuccess($mailboxId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($mailboxId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($mailboxId)?->getError()));
         $this->mailboxId = $result['id'];
     }
 
@@ -102,7 +102,7 @@ class MailImportTest extends TestCase
         // verify import response
         $response = $this->import($r0);
         $result = $response->createSuccess($importId);
-        $this->assertNotNull($result, json_encode($response->createFailure($importId)));
+        $this->assertNotNull($result, json_encode($response->createFailure($importId)?->getError()));
         foreach (['id', 'blobId', 'threadId', 'size'] as $property) {
             $this->assertArrayHasKey($property, $result);
         }
@@ -135,9 +135,9 @@ class MailImportTest extends TestCase
 
         // verify only the email without a mailbox was rejected
         $response = $this->import($r0);
-        $this->assertNotNull($response->createSuccess($validId), json_encode($response->createFailure($validId)));
+        $this->assertNotNull($response->createSuccess($validId), json_encode($response->createFailure($validId)?->getError()));
         $this->assertNull($response->createSuccess($invalidId));
         $this->assertTrue($response->failures());
-        $this->assertSame('invalidProperties', $response->createFailure($invalidId)['type'] ?? null);
+        $this->assertSame('invalidProperties', $response->createFailure($invalidId)?->getType());
     }
 }

@@ -35,6 +35,6 @@ class MailImportTest extends TestCase
         $this->assertSame($created, $response->createSuccess('k1'));
         $this->assertNull($response->createSuccess('k2'));
         $this->assertTrue($response->failures());
-        $this->assertSame('e0', $response->createFailure('k2')['existingId']);
+        $this->assertSame('e0', $response->createFailure('k2')->getExistingId());
     }
 }

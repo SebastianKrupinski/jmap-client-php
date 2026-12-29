@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace JmapClient\Tests\Unit\Traversal;
 
 use JmapClient\Client;
-use JmapClient\Exceptions\CannotCalculateChangesException;
+use JmapClient\Exceptions\Method\CannotCalculateChangesException;
 use JmapClient\Exceptions\MethodException;
 use JmapClient\Exceptions\QueryChangedException;
 use JmapClient\Requests\Mail\MailChanges;

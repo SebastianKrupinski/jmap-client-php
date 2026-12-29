@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace JmapClient\Tests\Unit\Responses\Sieve;
 
+use JmapClient\Exceptions\Object\InvalidSieveException;
 use JmapClient\Responses\ResponseBundle;
 use JmapClient\Responses\Sieve\ScriptGet;
 use JmapClient\Responses\Sieve\ScriptParameters;
@@ -56,6 +57,7 @@ class ScriptResponseTest extends TestCase
         $this->assertTrue($response->valid());
         $this->assertNull($response->error());
         $this->assertNull($response->errorType());
+        $this->assertNull($response->errorDescription());
     }
 
     public function testValidateWithError(): void
@@ -66,6 +68,7 @@ class ScriptResponseTest extends TestCase
         ])->first();
 
         $this->assertFalse($response->valid());
+        $this->assertInstanceOf(InvalidSieveException::class, $response->error());
         $this->assertSame('invalidSieve', $response->errorType());
         $this->assertSame('Unknown command "foo" at line 1', $response->errorDescription());
     }

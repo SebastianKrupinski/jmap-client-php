@@ -73,7 +73,7 @@ class EventCopyTest extends TestCase
         // transceive
         $bundle = $this->owner->perform([$r0]);
         $result = $bundle->first()->createSuccess($calendarId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($calendarId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($calendarId)?->getError()));
         $this->ownerCalendarId = $result['id'];
 
         // construct create request for the event in the shared calendar
@@ -90,7 +90,7 @@ class EventCopyTest extends TestCase
         // transceive
         $bundle = $this->owner->perform([$r1]);
         $result = $bundle->first()->createSuccess($eventId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($eventId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($eventId)?->getError()));
         $sourceId = $result['id'];
 
         // reconnect as the first user and create the destination calendar
@@ -116,7 +116,7 @@ class EventCopyTest extends TestCase
         $this->assertInstanceOf(EventCopyResponse::class, $response, $this->describeError($response));
         $this->assertEquals($sharedAccount->id(), $response->sourceAccount());
         $result = $response->createSuccess($copyId);
-        $this->assertNotNull($result, json_encode($response->createFailure($copyId)));
+        $this->assertNotNull($result, json_encode($response->createFailure($copyId)?->getError()));
         $this->assertArrayHasKey('id', $result);
 
         // verify the copy is in the destination calendar

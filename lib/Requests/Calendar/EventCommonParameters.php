@@ -80,15 +80,6 @@ class EventCommonParameters extends RequestParameters
     }
 
     /**
-     * @deprecated replaced by EventParameters::organizer() in draft-ietf-calext-jscalendarbis
-     */
-    public function replies(array $value): static
-    {
-        $this->parameter('replyTo', $value);
-        return $this;
-    }
-
-    /**
      * Set the sender email address, requires an organizer on the event
      */
     public function sender(string $value): static

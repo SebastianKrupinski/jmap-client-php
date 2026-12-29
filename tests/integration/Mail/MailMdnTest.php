@@ -57,8 +57,8 @@ class MailMdnTest extends TestCase
         $bundle = $this->client->perform([$r0, $r1]);
         $this->identityId = $bundle->response(0)->createSuccess($identityId)['id'] ?? null;
         $this->mailboxId = $bundle->response(1)->createSuccess($mailboxId)['id'] ?? null;
-        $this->assertNotNull($this->identityId, json_encode($bundle->response(0)->createFailure($identityId)));
-        $this->assertNotNull($this->mailboxId, json_encode($bundle->response(1)->createFailure($mailboxId)));
+        $this->assertNotNull($this->identityId, json_encode($bundle->response(0)->createFailure($identityId)?->getError()));
+        $this->assertNotNull($this->mailboxId, json_encode($bundle->response(1)->createFailure($mailboxId)?->getError()));
     }
 
     public function tearDown(): void
@@ -107,7 +107,7 @@ class MailMdnTest extends TestCase
         $r0->import('m1', $blobId)->in($this->mailboxId);
         $response = $this->client->perform([$r0])->first();
         $result = $response->createSuccess('m1');
-        $this->assertNotNull($result, json_encode($response->createFailure('m1')));
+        $this->assertNotNull($result, json_encode($response->createFailure('m1')?->getError()));
         return $result['id'];
     }
 
@@ -133,7 +133,7 @@ class MailMdnTest extends TestCase
         // verify the receipt was sent
         $response = $this->send($emailId);
         $receipt = $response->sendSuccess('r1');
-        $this->assertNotNull($receipt, json_encode($response->sendFailure('r1')));
+        $this->assertNotNull($receipt, json_encode($response->sendFailure('r1')?->getError()));
         $this->assertFalse($response->failures());
         $this->assertSame($messageId, $receipt->originalMessageId());
         $this->assertStringContainsString($this->address, (string)$receipt->finalRecipient());
@@ -148,7 +148,7 @@ class MailMdnTest extends TestCase
         // verify a second receipt is rejected
         $response = $this->send($emailId);
         $this->assertNull($response->sendSuccess('r1'));
-        $this->assertSame('mdnAlreadySent', $response->sendFailure('r1')['type'] ?? null);
+        $this->assertSame('mdnAlreadySent', $response->sendFailure('r1')?->getType());
     }
 
     public function testMailMdnParse(): void

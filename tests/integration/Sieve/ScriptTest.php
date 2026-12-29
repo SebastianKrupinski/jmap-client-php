@@ -93,7 +93,7 @@ class ScriptTest extends TestCase
         $response = $bundle->first();
         $this->assertInstanceOf(ScriptSetResponse::class, $response, $this->describe($response));
         $result = $response->createSuccess($createId);
-        $this->assertNotNull($result, json_encode($response->createFailure($createId)));
+        $this->assertNotNull($result, json_encode($response->createFailure($createId)?->getError()));
         return $result['id'];
     }
 
@@ -117,7 +117,7 @@ class ScriptTest extends TestCase
 
         $valid = $bundle->response(0);
         $this->assertInstanceOf(ScriptValidateResponse::class, $valid, $this->describe($valid));
-        $this->assertTrue($valid->valid(), json_encode($valid->error()));
+        $this->assertTrue($valid->valid(), json_encode($valid->error()?->getError()));
         $invalid = $bundle->response(1);
         $this->assertInstanceOf(ScriptValidateResponse::class, $invalid, $this->describe($invalid));
         $this->assertFalse($invalid->valid());
@@ -151,7 +151,7 @@ class ScriptTest extends TestCase
         $r0->deactivate();
         $bundle = $this->client->perform([$r0]);
         $response = $bundle->first();
-        $this->assertNotNull($response->updateSuccess($id), json_encode($response->updateFailure($id)));
+        $this->assertNotNull($response->updateSuccess($id), json_encode($response->updateFailure($id)?->getError()));
 
         $script = $this->fetch($id);
         $this->assertSame($label, $script->label());
@@ -166,7 +166,7 @@ class ScriptTest extends TestCase
         $r0->delete($id);
         $bundle = $this->client->perform([$r0]);
 
-        $this->assertNotNull($bundle->first()->deleteSuccess($id), json_encode($bundle->first()->deleteFailure($id)));
+        $this->assertNotNull($bundle->first()->deleteSuccess($id), json_encode($bundle->first()->deleteFailure($id)?->getError()));
     }
 
     public function testScriptQueryFilterAndSort(): void
