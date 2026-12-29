@@ -50,6 +50,11 @@ class EventParameters extends EventCommonParameters
 
     /* Scheduling Properties */
 
+    public function organizer(): string|null
+    {
+        return $this->parameter('organizerCalendarAddress');
+    }
+
     public function recurrenceRule(): EventRecurrenceRuleParameters|null
     {
         if ($this->parameter('recurrenceRule')) {

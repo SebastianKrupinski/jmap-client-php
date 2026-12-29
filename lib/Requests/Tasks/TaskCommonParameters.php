@@ -11,7 +11,6 @@ namespace JmapClient\Requests\Tasks;
 
 use DateInterval;
 use DateTimeInterface;
-use InvalidArgumentException;
 use JmapClient\Enums\Calendar\EventPrivacy;
 use JmapClient\Enums\Tasks\TaskProgress;
 use JmapClient\Requests\Calendar\EventNotificationParameters;
@@ -68,7 +67,7 @@ class TaskCommonParameters extends RequestParameters
      */
     public function estimatedDuration(DateInterval $value): static
     {
-        $this->parameter('estimatedDuration', self::duration($value));
+        $this->parameter('estimatedDuration', RequestDate::duration($value));
         return $this;
     }
 
@@ -207,23 +206,5 @@ class TaskCommonParameters extends RequestParameters
             $this->parameterStructured('alerts', $id, new \stdClass());
         }
         return new EventNotificationParameters($this->_parameters->alerts->$id);
-    }
-
-    /**
-     * Format an interval as a JSCalendar Duration, which has no years or months
-     */
-    protected static function duration(DateInterval $value): string
-    {
-        $days = $value->d;
-        if ($value->y > 0 || $value->m > 0) {
-            if ($value->days === false) {
-                throw new InvalidArgumentException('A duration cannot hold years or months, give it in days');
-            }
-            $days = $value->days;
-        }
-        $time = ($value->h > 0 ? $value->h . 'H' : '') . ($value->i > 0 ? $value->i . 'M' : '') . ($value->s > 0 ? $value->s . 'S' : '');
-        $duration = ($days > 0 ? $days . 'D' : '') . ($time !== '' ? 'T' . $time : '');
-
-        return ($value->invert ? '-' : '') . 'P' . ($duration !== '' ? $duration : 'T0S');
     }
 }

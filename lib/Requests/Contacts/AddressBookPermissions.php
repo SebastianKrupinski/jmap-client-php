@@ -33,7 +33,7 @@ class AddressBookPermissions extends RequestPermissions
 
     public function manage(bool $value): static
     {
-        $this->parameter('mayAdmin', $value);
+        $this->parameter('mayShare', $value);
         return $this;
     }
 }

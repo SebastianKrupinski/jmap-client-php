@@ -17,7 +17,7 @@ jobs:
 
     services:
       stalwart:
-        image: stalwartlabs/stalwart:v1.1.0
+        image: stalwartlabs/stalwart:v1.4.0
         env:
           STALWART_RECOVERY_ADMIN: admin:${{ env.STALWART_ADMIN_PWD }}
           # Base URL of the published JMAP discovery URLs (apiUrl/downloadUrl/uploadUrl),

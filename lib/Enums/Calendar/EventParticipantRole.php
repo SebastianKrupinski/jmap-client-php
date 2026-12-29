@@ -10,12 +10,15 @@ declare(strict_types=1);
 namespace JmapClient\Enums\Calendar;
 
 /**
- * Participant roles (RFC 8984 Section 4.4.6), servers may use other values
+ * Participant roles (RFC 8984 and draft-ietf-calext-jscalendarbis), servers may use other values
+ *
+ * Owner, Attendee and Contact only exist in the older roles property
  */
 enum EventParticipantRole: string
 {
     case Owner = 'owner';
     case Attendee = 'attendee';
+    case Required = 'required';
     case Optional = 'optional';
     case Informational = 'informational';
     case Chair = 'chair';

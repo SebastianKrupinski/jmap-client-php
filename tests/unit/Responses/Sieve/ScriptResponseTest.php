@@ -62,11 +62,11 @@ class ScriptResponseTest extends TestCase
     {
         $response = $this->bundle('SieveScript/validate', [
             'accountId' => 'account-1',
-            'error' => ['type' => 'invalidScript', 'description' => 'Unknown command "foo" at line 1'],
+            'error' => ['type' => 'invalidSieve', 'description' => 'Unknown command "foo" at line 1'],
         ])->first();
 
         $this->assertFalse($response->valid());
-        $this->assertSame('invalidScript', $response->errorType());
+        $this->assertSame('invalidSieve', $response->errorType());
         $this->assertSame('Unknown command "foo" at line 1', $response->errorDescription());
     }
 }

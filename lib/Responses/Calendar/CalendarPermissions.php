@@ -35,7 +35,7 @@ class CalendarPermissions extends ResponsePermissions
 
     public function writePrivate(): bool|null
     {
-        return $this->parameter('mayWritePrivate');
+        return $this->parameter('mayUpdatePrivate');
     }
 
     public function rsvp(): bool|null
@@ -45,7 +45,7 @@ class CalendarPermissions extends ResponsePermissions
 
     public function manage(): bool|null
     {
-        return $this->parameter('mayAdmin');
+        return $this->parameter('mayShare');
     }
 
     public function delete(): bool|null

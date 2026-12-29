@@ -122,6 +122,17 @@ class CopyRequestTest extends TestCase
         ], $this->raw($book)['shareWith']);
     }
 
+    public function testCalendarAndAddressBookRightsUseServerNames(): void
+    {
+        $calendar = new CalendarParameters();
+        $calendar->sharees('user-2')->writePrivate(true)->manage(true);
+        $book = new AddressBookParameters();
+        $book->sharees('user-2')->manage(true);
+
+        $this->assertSame(['user-2' => ['mayUpdatePrivate' => true, 'mayShare' => true]], $this->raw($calendar)['shareWith']);
+        $this->assertSame(['user-2' => ['mayShare' => true]], $this->raw($book)['shareWith']);
+    }
+
     private function raw(object $parameters): array
     {
         $property = new \ReflectionProperty($parameters, '_parameters');

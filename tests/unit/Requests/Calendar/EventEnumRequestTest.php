@@ -106,7 +106,8 @@ class EventEnumRequestTest extends TestCase
         $this->assertSame('display', $data['alerts']['a1']['action']);
         $this->assertSame('end', $data['alerts']['a1']['trigger']['relativeTo']);
         $this->assertSame('start', $data['locations']['l1']['relativeTo']);
-        $this->assertSame(['video' => true, 'x-whiteboard' => true], $data['locations']['v1']['features']);
+        $this->assertSame(['video' => true, 'x-whiteboard' => true], $data['virtualLocations']['v1']['features']);
+        $this->assertArrayNotHasKey('v1', $data['locations']);
         $this->assertSame(['participationStatus' => 'accepted'], $filter);
     }
 }

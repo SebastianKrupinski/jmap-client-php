@@ -321,8 +321,9 @@ class EventTest extends TestCase
         if ($data['participants'] !== null) {
             $participant = $p->participants('participant-1');
             $participant->name('Test Participant');
-            $participant->address('mailto:test@example.com');
-            $participant->roles(EventParticipantRole::Attendee);
+            $participant->address('test@example.com');
+            $participant->calendarAddress('mailto:test@example.com');
+            $participant->role(EventParticipantRole::Required);
         }
 
         if ($data['recurrence'] !== null) {

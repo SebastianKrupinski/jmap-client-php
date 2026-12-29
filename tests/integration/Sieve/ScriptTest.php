@@ -121,7 +121,7 @@ class ScriptTest extends TestCase
         $invalid = $bundle->response(1);
         $this->assertInstanceOf(ScriptValidateResponse::class, $invalid, $this->describe($invalid));
         $this->assertFalse($invalid->valid());
-        $this->assertSame('invalidScript', $invalid->errorType());
+        $this->assertSame('invalidSieve', $invalid->errorType());
     }
 
     public function testScriptCreateActivatesAndReadsBack(): void

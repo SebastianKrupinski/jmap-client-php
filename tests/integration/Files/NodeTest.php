@@ -350,7 +350,7 @@ class NodeTest extends TestCase
         $copyId = uniqid();
         $copyLabel = 'Test File Node Copy ' . time();
         $r1 = new NodeCopyRequest($this->account->id());
-        $r1->copy($copyId, $sourceId)->label($copyLabel);
+        $r1->copy($copyId, $sourceId)->in(null)->label($copyLabel);
 
         // transceive
         $bundle = $this->client->perform([$r1]);
@@ -413,7 +413,7 @@ class NodeTest extends TestCase
             $copyLabel = 'Test File Node Copy ' . time();
             $r1 = new NodeCopyRequest($this->account->id());
             $r1->sourceAccount($sharedAccount->id());
-            $r1->copy($copyId, $sourceId)->label($copyLabel);
+            $r1->copy($copyId, $sourceId)->in(null)->label($copyLabel);
 
             // transceive
             $bundle = $client->perform([$r1]);

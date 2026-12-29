@@ -77,6 +77,27 @@ class EventParticipantParameters extends RequestParameters
         return $this;
     }
 
+    /**
+     * Set the role, requires a calendar address
+     */
+    public function role(EventParticipantRole|string $value): static
+    {
+        $this->parameter('role', $value instanceof EventParticipantRole ? $value->value : $value);
+        return $this;
+    }
+
+    /**
+     * Set whether the participant owns the event, requires a calendar address
+     */
+    public function owner(bool $value): static
+    {
+        $this->parameter('isOwner', $value);
+        return $this;
+    }
+
+    /**
+     * @deprecated replaced by role() and owner() in draft-ietf-calext-jscalendarbis
+     */
     public function roles(EventParticipantRole|string ...$values): static
     {
         if ($values === []) {

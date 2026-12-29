@@ -9,12 +9,14 @@ declare(strict_types=1);
 
 namespace JmapClient\Requests;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use InvalidArgumentException;
 
 /**
- * Formats date objects as the JMAP date types
+ * Formats date objects as the JMAP date and duration types
  */
 final class RequestDate
 {
@@ -44,5 +46,23 @@ final class RequestDate
     public static function offset(DateTimeInterface $value): string
     {
         return $value->format(self::FORMAT_OFFSET);
+    }
+
+    /**
+     * Format an interval as a JSCalendar Duration, which has no years or months
+     */
+    public static function duration(DateInterval $value): string
+    {
+        $days = $value->d;
+        if ($value->y > 0 || $value->m > 0) {
+            if ($value->days === false) {
+                throw new InvalidArgumentException('A duration cannot hold years or months, give it in days');
+            }
+            $days = $value->days;
+        }
+        $time = ($value->h > 0 ? $value->h . 'H' : '') . ($value->i > 0 ? $value->i . 'M' : '') . ($value->s > 0 ? $value->s . 'S' : '');
+        $duration = ($days > 0 ? $days . 'D' : '') . ($time !== '' ? 'T' . $time : '');
+
+        return ($value->invert ? '-' : '') . 'P' . ($duration !== '' ? $duration : 'T0S');
     }
 }
