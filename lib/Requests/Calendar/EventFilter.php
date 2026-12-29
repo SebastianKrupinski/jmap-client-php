@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace JmapClient\Requests\Calendar;
 
 use DateTimeInterface;
-use JmapClient\Enums\Calendar\EventParticipationStatus;
 use JmapClient\Requests\RequestDate;
 use JmapClient\Requests\RequestFilter;
 
@@ -76,15 +75,6 @@ class EventFilter extends RequestFilter
     public function attendee(string $value): static
     {
         $this->condition('participant', $value);
-        return $this;
-    }
-
-    /**
-     * @deprecated not a condition in draft-ietf-jmap-calendars, servers may reject it
-     */
-    public function participation(EventParticipationStatus|string $value): static
-    {
-        $this->condition('participationStatus', $value instanceof EventParticipationStatus ? $value->value : $value);
         return $this;
     }
 }

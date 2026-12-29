@@ -68,7 +68,7 @@ class EventParticipantParameters extends ResponseParameters
     }
 
     /**
-     * @deprecated replaced by role() and owner() in draft-ietf-calext-jscalendarbis
+     * Returns the roles in the older format (RFC 8984), servers may send role() and owner() instead
      *
      * @return array<int,EventParticipantRole|string> roles, a role this library does not know is returned as a string
      */

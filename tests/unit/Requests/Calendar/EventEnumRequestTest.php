@@ -21,7 +21,6 @@ use JmapClient\Enums\Calendar\EventRelativeTo;
 use JmapClient\Enums\Calendar\EventSendProtocol;
 use JmapClient\Enums\Calendar\EventVirtualFeature;
 use JmapClient\Enums\Calendar\EventWeekday;
-use JmapClient\Requests\Calendar\EventQuery;
 use JmapClient\Requests\Calendar\EventSet;
 use JmapClient\Requests\RequestBundle;
 use PHPUnit\Framework\TestCase;
@@ -63,14 +62,17 @@ class EventEnumRequestTest extends TestCase
         $request->create('e1')->participants('p1')
             ->kind(EventParticipantKind::Individual)
             ->status(EventParticipationStatus::NeedsAction)
-            ->roles(EventParticipantRole::Attendee, EventParticipantRole::Chair, 'x-scribe')
+            ->role(EventParticipantRole::Chair)
             ->send(EventSendProtocol::Imip, 'mailto:one@example.com');
+        $request->create('e1')->participants('p2')->role('x-scribe');
 
-        $participant = $this->event($request)['participants']['p1'];
+        $participants = $this->event($request)['participants'];
+        $participant = $participants['p1'];
 
         $this->assertSame('individual', $participant['kind']);
         $this->assertSame('needs-action', $participant['participationStatus']);
-        $this->assertSame(['attendee' => true, 'chair' => true, 'x-scribe' => true], $participant['roles']);
+        $this->assertSame('chair', $participant['role']);
+        $this->assertSame('x-scribe', $participants['p2']['role']);
         $this->assertSame(['imip' => 'mailto:one@example.com'], $participant['sendTo']);
     }
 
@@ -88,7 +90,7 @@ class EventEnumRequestTest extends TestCase
         $this->assertSame(['mo', 'fr'], array_column($data['byDay'], 'day'));
     }
 
-    public function testAlertLocationAndFilterAcceptEnums(): void
+    public function testAlertAndLocationAcceptEnums(): void
     {
         $request = new EventSet('account-1');
         $event = $request->create('e1');
@@ -97,17 +99,13 @@ class EventEnumRequestTest extends TestCase
         $alert->trigger('offset')->anchor(EventRelativeTo::End);
         $event->physicalLocations('l1')->relative(EventRelativeTo::Start);
         $event->virtualLocations('v1')->attributes(EventVirtualFeature::Video, 'x-whiteboard');
-        $query = new EventQuery('account-1');
-        $query->filter()->participation(EventParticipationStatus::Accepted);
 
         $data = $this->event($request);
-        $filter = json_decode((new RequestBundle($query))->jsonEncode(), true)['methodCalls'][0][1]['filter'];
 
         $this->assertSame('display', $data['alerts']['a1']['action']);
         $this->assertSame('end', $data['alerts']['a1']['trigger']['relativeTo']);
         $this->assertSame('start', $data['locations']['l1']['relativeTo']);
         $this->assertSame(['video' => true, 'x-whiteboard' => true], $data['virtualLocations']['v1']['features']);
         $this->assertArrayNotHasKey('v1', $data['locations']);
-        $this->assertSame(['participationStatus' => 'accepted'], $filter);
     }
 }

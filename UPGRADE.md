@@ -82,3 +82,19 @@ if ($error instanceof AlreadyExistsException) {
     $id = $error->getExistingId();
 }
 ```
+
+### Deprecated calendar methods removed
+
+These methods set properties that the current JMAP calendar drafts no longer define:
+
+| Removed | Use instead |
+|---|---|
+| `roles()` on the participant of an event request | `role()` and `owner()` |
+| `replies()` on an event request | `organizer()` |
+| `participation()` on the event filter | No replacement, servers may reject the condition |
+
+`role()` takes a single role. The `owner` role is now `owner(true)`, and both need a `calendarAddress()` on
+the participant. `organizer()` takes a single calendar address instead of an array, and is
+set on the event itself, not on a changed occurrence (`EventMutationParameters`).
+
+Reading is not affected: `roles()` and `replies()` of event responses still return what older servers send.
