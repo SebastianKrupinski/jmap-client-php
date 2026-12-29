@@ -365,7 +365,7 @@ class NodeTest extends TestCase
         $this->assertEquals(1, $bundle->tally());
         $this->assertInstanceOf(NodeCopyResponse::class, $bundle->first());
         $result = $bundle->first()->createSuccess($copyId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($copyId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($copyId)?->getError()));
         $this->assertArrayHasKey('id', $result);
         $this->assertNotEquals($sourceId, $result['id']);
 
@@ -397,7 +397,7 @@ class NodeTest extends TestCase
         // transceive
         $bundle = $owner->perform([$r0]);
         $result = $bundle->first()->createSuccess($sourceId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($sourceId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($sourceId)?->getError()));
         $sourceId = $result['id'];
 
         try {
@@ -425,7 +425,7 @@ class NodeTest extends TestCase
             $this->assertEquals($sharedAccount->id(), $response->sourceAccount());
             $this->assertEquals($this->account->id(), $response->account());
             $result = $response->createSuccess($copyId);
-            $this->assertNotNull($result, json_encode($response->createFailure($copyId)));
+            $this->assertNotNull($result, json_encode($response->createFailure($copyId)?->getError()));
             $this->assertArrayHasKey('id', $result);
 
             // verify the copy exists in the personal account with the new name

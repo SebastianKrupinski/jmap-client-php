@@ -12,6 +12,7 @@ namespace JmapClient\Tests\Unit\Responses\Mail;
 use JmapClient\Enums\Mail\MailMdnActionMode;
 use JmapClient\Enums\Mail\MailMdnSendingMode;
 use JmapClient\Enums\Mail\MailMdnType;
+use JmapClient\Exceptions\Object\MdnAlreadySentException;
 use JmapClient\Responses\Mail\MailMdnParameters;
 use JmapClient\Responses\Mail\MailMdnParse;
 use JmapClient\Responses\Mail\MailMdnSend;
@@ -36,9 +37,11 @@ class MailMdnResponseTest extends TestCase
         $this->assertSame('<1@example.com>', $response->sendSuccess('k1')->originalMessageId());
         $this->assertNull($response->sendSuccess('k2'));
         $this->assertTrue($response->failures());
-        $this->assertSame(['k2' => ['type' => 'mdnAlreadySent']], $response->sendFailures());
-        $this->assertSame('mdnAlreadySent', $response->sendFailure('k2')['type']);
+        $this->assertSame(['k2'], array_keys($response->sendFailures()));
+        $this->assertInstanceOf(MdnAlreadySentException::class, $response->sendFailures()['k2']);
+        $this->assertSame('mdnAlreadySent', $response->sendFailure('k2')->getType());
         $this->assertNull($response->sendFailure('k1'));
+        $this->assertInstanceOf(MdnAlreadySentException::class, $response->sendFailure('k2'));
     }
 
     public function testSendResponseWithNullMaps(): void

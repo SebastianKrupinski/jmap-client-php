@@ -71,7 +71,7 @@ class MailQueryTest extends TestCase
 
         $bundle = $this->client->perform([$r0]);
         $result = $bundle->first()->createSuccess($createId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($createId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($createId)?->getError()));
         return $result['id'];
     }
 

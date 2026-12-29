@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 namespace JmapClient\Responses;
 
+use JmapClient\Exceptions\ExceptionFactory;
+use JmapClient\Exceptions\ObjectException;
+
 class ResponseSet extends Response
 {
     public function stateOld(): string
@@ -68,33 +71,45 @@ class ResponseSet extends Response
                isset($this->_response[self::RESPONSE_OBJECT]['notDestroyed']);
     }
 
+    /**
+     * @return array<ObjectException> errors keyed by creation id, not thrown
+     */
     public function createFailures(): array
     {
-        return $this->_response[self::RESPONSE_OBJECT]['notCreated'] ?? [];
+        return array_map(ExceptionFactory::fromObjectError(...), $this->_response[self::RESPONSE_OBJECT]['notCreated'] ?? []);
     }
 
-    public function createFailure(string $id): ?array
+    public function createFailure(string $id): ?ObjectException
     {
-        return $this->_response[self::RESPONSE_OBJECT]['notCreated'][$id] ?? null;
+        $error = $this->_response[self::RESPONSE_OBJECT]['notCreated'][$id] ?? null;
+        return $error !== null ? ExceptionFactory::fromObjectError($error) : null;
     }
 
+    /**
+     * @return array<ObjectException> errors keyed by id, not thrown
+     */
     public function updateFailures(): array
     {
-        return $this->_response[self::RESPONSE_OBJECT]['notUpdated'] ?? [];
+        return array_map(ExceptionFactory::fromObjectError(...), $this->_response[self::RESPONSE_OBJECT]['notUpdated'] ?? []);
     }
 
-    public function updateFailure(string $id): ?array
+    public function updateFailure(string $id): ?ObjectException
     {
-        return $this->_response[self::RESPONSE_OBJECT]['notUpdated'][$id] ?? null;
+        $error = $this->_response[self::RESPONSE_OBJECT]['notUpdated'][$id] ?? null;
+        return $error !== null ? ExceptionFactory::fromObjectError($error) : null;
     }
 
+    /**
+     * @return array<ObjectException> errors keyed by id, not thrown
+     */
     public function deleteFailures(): array
     {
-        return $this->_response[self::RESPONSE_OBJECT]['notDestroyed'] ?? [];
+        return array_map(ExceptionFactory::fromObjectError(...), $this->_response[self::RESPONSE_OBJECT]['notDestroyed'] ?? []);
     }
 
-    public function deleteFailure(string $id): ?array
+    public function deleteFailure(string $id): ?ObjectException
     {
-        return $this->_response[self::RESPONSE_OBJECT]['notDestroyed'][$id] ?? null;
+        $error = $this->_response[self::RESPONSE_OBJECT]['notDestroyed'][$id] ?? null;
+        return $error !== null ? ExceptionFactory::fromObjectError($error) : null;
     }
 }

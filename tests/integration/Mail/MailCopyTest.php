@@ -73,7 +73,7 @@ class MailCopyTest extends TestCase
         // transceive
         $bundle = $this->owner->perform([$r0]);
         $result = $bundle->first()->createSuccess($mailboxId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($mailboxId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($mailboxId)?->getError()));
         $this->ownerMailboxId = $result['id'];
 
         // construct create request for the email in the shared mailbox
@@ -88,7 +88,7 @@ class MailCopyTest extends TestCase
         // transceive
         $bundle = $this->owner->perform([$r1]);
         $result = $bundle->first()->createSuccess($emailId);
-        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($emailId)));
+        $this->assertNotNull($result, json_encode($bundle->first()->createFailure($emailId)?->getError()));
         $sourceId = $result['id'];
 
         // reconnect as the first user and create the destination mailbox
@@ -114,7 +114,7 @@ class MailCopyTest extends TestCase
         $this->assertInstanceOf(MailCopyResponse::class, $response, $this->describeError($response));
         $this->assertEquals($sharedAccount->id(), $response->sourceAccount());
         $result = $response->createSuccess($copyId);
-        $this->assertNotNull($result, json_encode($response->createFailure($copyId)));
+        $this->assertNotNull($result, json_encode($response->createFailure($copyId)?->getError()));
         $this->assertArrayHasKey('id', $result);
 
         // verify the copy is in the destination mailbox with the overridden keyword

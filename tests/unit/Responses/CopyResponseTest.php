@@ -53,7 +53,7 @@ class CopyResponseTest extends TestCase
         $this->assertSame('account-1', $response->account());
         $this->assertSame('state-2', $response->stateNew());
         $this->assertSame(['id' => 'item-9'], $response->createSuccess('k1'));
-        $this->assertSame('notFound', $response->createFailure('k2')['type']);
+        $this->assertSame('notFound', $response->createFailure('k2')->getType());
     }
 
     public function testMailboxSharingIsDeserialized(): void

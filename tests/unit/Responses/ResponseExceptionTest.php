@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace JmapClient\Tests\Unit\Responses;
 
-use JmapClient\Exceptions\StateMismatchException;
+use JmapClient\Exceptions\Method\StateMismatchException;
 use JmapClient\Responses\ResponseBundle;
 use JmapClient\Responses\ResponseException;
 use PHPUnit\Framework\Attributes\DataProvider;

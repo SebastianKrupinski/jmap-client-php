@@ -135,7 +135,7 @@ class NodeResponseTest extends TestCase
         $this->assertSame('account-2', $response->account());
         $this->assertSame('state-2', $response->stateNew());
         $this->assertSame(['id' => 'node-9'], $response->createSuccess('k1'));
-        $this->assertSame('invalidProperties', $response->createFailure('k2')['type']);
+        $this->assertSame('invalidProperties', $response->createFailure('k2')->getType());
         $this->assertSame(['node-3'], $response->deleteSuccesses());
         $this->assertTrue($response->failures());
     }

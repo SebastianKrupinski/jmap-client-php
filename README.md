@@ -498,7 +498,7 @@ if ($client->sessionCapable('mdn')) {
 
     $result = $client->perform([$request])->first();
     if ($result->failures()) {
-        echo $result->sendFailure('r1')['type'];
+        echo $result->sendFailure('r1')->getType();
     }
 }
 ```
@@ -507,6 +507,9 @@ The message is marked with the `$mdnsent` keyword once the receipt is sent, and
 a second receipt for it fails with `mdnAlreadySent`. Ask the user before sending
 one, as it tells the sender that the message was read. `MailMdnParse` reads
 received receipts from their blobs.
+
+`sendFailure('r1')` returns a typed exception without throwing it, e.g. an
+`MdnAlreadySentException`, see [Error Handling](#error-handling).
 
 ### Sieve Scripts (RFC 9661)
 
@@ -620,6 +623,8 @@ $client = new Client('jmap.example.com:443', $authentication, $http);
 
 ## Error Handling
 
+The exceptions changed in 3.0, see [UPGRADE.md](UPGRADE.md) when coming from 2.x.
+
 The JMAP client returns `ResponseException` objects when JMAP-level errors occur. Here's how to handle them:
 
 ```php
@@ -680,9 +685,22 @@ try {
 
 ### Common JMAP Error Types
 
-Every method error type RFC 8620 defines has its own `MethodException` subclass named after it (`unknownMethod` is an `UnknownMethodException`, `stateMismatch` a `StateMismatchException` and so on), so you can catch the ones you can recover from. A type the library does not know is a plain `MethodException`. `perform()` does not throw these, as the other calls of a request may have succeeded: an error is a `ResponseException` at its position in the bundle, and its `exception()` returns the typed exception for you to throw or inspect. The `Traverser` throws them.
+Every method error type RFC 8620 defines has its own `MethodException` subclass named after it in `JmapClient\Exceptions\Method` (`unknownMethod` is an `UnknownMethodException`, `stateMismatch` a `StateMismatchException` and so on), so you can catch the ones you can recover from. A type the library does not know is a plain `MethodException`. `perform()` does not throw these, as the other calls of a request may have succeeded: an error is a `ResponseException` at its position in the bundle, and its `exception()` returns the typed exception for you to throw or inspect. The `Traverser` throws them.
 
-When the server rejects a request as a whole (RFC 8620 section 3.6.1) you get a `RequestException` subclass for its problem type: `UnknownCapabilityException`, `NotJsonException`, `NotRequestException` or `LimitException`, whose `getLimit()` names the limit exceeded (e.g. `maxCallsInRequest`). `getProblem()` returns the problem details the server sent. Any other HTTP error, such as a failed authentication, is a plain `RequestException`.
+A call can also succeed while some of its objects fail. `createFailure()`, `updateFailure()` and `deleteFailure()` of a set, copy or import response return the error as an `ObjectException` without throwing it, and `getError()` on it returns the array the server sent. Each error type has its own subclass named after it in `JmapClient\Exceptions\Object` (`alreadyExists` is an `AlreadyExistsException`, `mailboxHasEmail` a `MailboxHasEmailException` and so on), and a type the library does not know is a plain `ObjectException`. Note that `Object\ForbiddenException` is for a single object, and `Method\ForbiddenException` for a whole call.
+
+```php
+use JmapClient\Exceptions\Object\AlreadyExistsException;
+
+$error = $response->createFailure('new-1');
+if ($error instanceof AlreadyExistsException) {
+    $id = $error->getExistingId();
+} elseif ($error !== null) {
+    throw $error;
+}
+```
+
+When the server rejects a request as a whole (RFC 8620 section 3.6.1) you get a `RequestException` subclass from `JmapClient\Exceptions\Request` for its problem type: `UnknownCapabilityException`, `NotJsonException`, `NotRequestException` or `LimitException`, whose `getLimit()` names the limit exceeded (e.g. `maxCallsInRequest`). `getProblem()` returns the problem details the server sent. Any other HTTP error, such as a failed authentication, is a plain `RequestException`.
 
 - **unknownMethod** - The JMAP method is not supported by the server
 - **invalidArguments** - The request contains invalid parameters  

@@ -31,27 +31,70 @@ final class ExceptionFactory
     {
         return match ($response->type()) {
             // applicable to any method (RFC 8620 section 3.6.2)
-            ResponseException::SERVER_UNAVAILABLE => new ServerUnavailableException($response, $previous),
-            ResponseException::SERVER_FAIL => new ServerFailException($response, $previous),
-            ResponseException::SERVER_PARTIAL_FAIL => new ServerPartialFailException($response, $previous),
-            ResponseException::UNKNOWN_METHOD => new UnknownMethodException($response, $previous),
-            ResponseException::INVALID_ARGUMENTS => new InvalidArgumentsException($response, $previous),
-            ResponseException::INVALID_RESULT_REFERENCE => new InvalidResultReferenceException($response, $previous),
-            ResponseException::FORBIDDEN => new ForbiddenException($response, $previous),
-            ResponseException::ACCOUNT_NOT_FOUND => new AccountNotFoundException($response, $previous),
-            ResponseException::ACCOUNT_NOT_SUPPORTED_BY_METHOD => new AccountNotSupportedByMethodException($response, $previous),
-            ResponseException::ACCOUNT_READ_ONLY => new AccountReadOnlyException($response, $previous),
+            ResponseException::SERVER_UNAVAILABLE => new Method\ServerUnavailableException($response, $previous),
+            ResponseException::SERVER_FAIL => new Method\ServerFailException($response, $previous),
+            ResponseException::SERVER_PARTIAL_FAIL => new Method\ServerPartialFailException($response, $previous),
+            ResponseException::UNKNOWN_METHOD => new Method\UnknownMethodException($response, $previous),
+            ResponseException::INVALID_ARGUMENTS => new Method\InvalidArgumentsException($response, $previous),
+            ResponseException::INVALID_RESULT_REFERENCE => new Method\InvalidResultReferenceException($response, $previous),
+            ResponseException::FORBIDDEN => new Method\ForbiddenException($response, $previous),
+            ResponseException::ACCOUNT_NOT_FOUND => new Method\AccountNotFoundException($response, $previous),
+            ResponseException::ACCOUNT_NOT_SUPPORTED_BY_METHOD => new Method\AccountNotSupportedByMethodException($response, $previous),
+            ResponseException::ACCOUNT_READ_ONLY => new Method\AccountReadOnlyException($response, $previous),
             // method specific (RFC 8620 sections 5.1 to 5.6)
-            ResponseException::REQUEST_TOO_LARGE => new RequestTooLargeException($response, $previous),
-            ResponseException::CANNOT_CALCULATE_CHANGES => new CannotCalculateChangesException($response, $previous),
-            ResponseException::STATE_MISMATCH => new StateMismatchException($response, $previous),
-            ResponseException::FROM_ACCOUNT_NOT_FOUND => new FromAccountNotFoundException($response, $previous),
-            ResponseException::FROM_ACCOUNT_NOT_SUPPORTED_BY_METHOD => new FromAccountNotSupportedByMethodException($response, $previous),
-            ResponseException::ANCHOR_NOT_FOUND => new AnchorNotFoundException($response, $previous),
-            ResponseException::UNSUPPORTED_SORT => new UnsupportedSortException($response, $previous),
-            ResponseException::UNSUPPORTED_FILTER => new UnsupportedFilterException($response, $previous),
-            ResponseException::TOO_MANY_CHANGES => new TooManyChangesException($response, $previous),
+            ResponseException::REQUEST_TOO_LARGE => new Method\RequestTooLargeException($response, $previous),
+            ResponseException::CANNOT_CALCULATE_CHANGES => new Method\CannotCalculateChangesException($response, $previous),
+            ResponseException::STATE_MISMATCH => new Method\StateMismatchException($response, $previous),
+            ResponseException::FROM_ACCOUNT_NOT_FOUND => new Method\FromAccountNotFoundException($response, $previous),
+            ResponseException::FROM_ACCOUNT_NOT_SUPPORTED_BY_METHOD => new Method\FromAccountNotSupportedByMethodException($response, $previous),
+            ResponseException::ANCHOR_NOT_FOUND => new Method\AnchorNotFoundException($response, $previous),
+            ResponseException::UNSUPPORTED_SORT => new Method\UnsupportedSortException($response, $previous),
+            ResponseException::UNSUPPORTED_FILTER => new Method\UnsupportedFilterException($response, $previous),
+            ResponseException::TOO_MANY_CHANGES => new Method\TooManyChangesException($response, $previous),
             default => new MethodException($response, $previous),
+        };
+    }
+
+    /**
+     * The exception for an error of a single object, a plain ObjectException when the type is not known
+     *
+     * @param array<string, mixed> $error SetError object the server sent
+     */
+    public static function fromObjectError(array $error, ?\Throwable $previous = null): ObjectException
+    {
+        return match ($error['type'] ?? null) {
+            ObjectException::NOT_FOUND => new Object\NotFoundException($error, $previous),
+            ObjectException::FORBIDDEN => new Object\ForbiddenException($error, $previous),
+            ObjectException::FORBIDDEN_FROM => new Object\ForbiddenFromException($error, $previous),
+            ObjectException::OVER_QUOTA => new Object\OverQuotaException($error, $previous),
+            ObjectException::TOO_LARGE => new Object\TooLargeException($error, $previous),
+            ObjectException::RATE_LIMIT => new Object\RateLimitException($error, $previous),
+            ObjectException::INVALID_PROPERTIES => new Object\InvalidPropertiesException($error, $previous),
+            ObjectException::SINGLETON => new Object\SingletonException($error, $previous),
+            ObjectException::WILL_DESTROY => new Object\WillDestroyException($error, $previous),
+            ObjectException::INVALID_PATCH => new Object\InvalidPatchException($error, $previous),
+            ObjectException::ALREADY_EXISTS => new Object\AlreadyExistsException($error, $previous),
+            ObjectException::MAILBOX_HAS_CHILD => new Object\MailboxHasChildException($error, $previous),
+            ObjectException::MAILBOX_HAS_EMAIL => new Object\MailboxHasEmailException($error, $previous),
+            ObjectException::BLOB_NOT_FOUND => new Object\BlobNotFoundException($error, $previous),
+            ObjectException::TOO_MANY_KEYWORDS => new Object\TooManyKeywordsException($error, $previous),
+            ObjectException::TOO_MANY_MAILBOXES => new Object\TooManyMailboxesException($error, $previous),
+            ObjectException::INVALID_EMAIL => new Object\InvalidEmailException($error, $previous),
+            ObjectException::TOO_MANY_RECIPIENTS => new Object\TooManyRecipientsException($error, $previous),
+            ObjectException::NO_RECIPIENTS => new Object\NoRecipientsException($error, $previous),
+            ObjectException::INVALID_RECIPIENTS => new Object\InvalidRecipientsException($error, $previous),
+            ObjectException::FORBIDDEN_MAIL_FROM => new Object\ForbiddenMailFromException($error, $previous),
+            ObjectException::FORBIDDEN_TO_SEND => new Object\ForbiddenToSendException($error, $previous),
+            ObjectException::CANNOT_UNSEND => new Object\CannotUnsendException($error, $previous),
+            ObjectException::INVALID_SIEVE => new Object\InvalidSieveException($error, $previous),
+            ObjectException::SIEVE_IS_ACTIVE => new Object\SieveIsActiveException($error, $previous),
+            ObjectException::ADDRESS_BOOK_HAS_CONTENTS => new Object\AddressBookHasContentsException($error, $previous),
+            ObjectException::CALENDAR_HAS_EVENT => new Object\CalendarHasEventException($error, $previous),
+            ObjectException::NO_SUPPORTED_SCHEDULE_METHODS => new Object\NoSupportedScheduleMethodsException($error, $previous),
+            ObjectException::NODE_HAS_CHILDREN => new Object\NodeHasChildrenException($error, $previous),
+            ObjectException::TASK_LIST_HAS_TASK => new Object\TaskListHasTaskException($error, $previous),
+            ObjectException::MDN_ALREADY_SENT => new Object\MdnAlreadySentException($error, $previous),
+            default => new ObjectException($error, $previous),
         };
     }
 
@@ -66,10 +109,10 @@ final class ExceptionFactory
         $problem = self::problemDetails($response);
 
         return match ($problem['type'] ?? null) {
-            RequestException::UNKNOWN_CAPABILITY => new UnknownCapabilityException($request, $response, $previous, $problem),
-            RequestException::NOT_JSON => new NotJsonException($request, $response, $previous, $problem),
-            RequestException::NOT_REQUEST => new NotRequestException($request, $response, $previous, $problem),
-            RequestException::LIMIT => new LimitException($request, $response, $previous, $problem),
+            RequestException::UNKNOWN_CAPABILITY => new Request\UnknownCapabilityException($request, $response, $previous, $problem),
+            RequestException::NOT_JSON => new Request\NotJsonException($request, $response, $previous, $problem),
+            RequestException::NOT_REQUEST => new Request\NotRequestException($request, $response, $previous, $problem),
+            RequestException::LIMIT => new Request\LimitException($request, $response, $previous, $problem),
             default => new RequestException($request, $response, $previous, $problem),
         };
     }

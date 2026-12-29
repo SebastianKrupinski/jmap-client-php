@@ -41,7 +41,7 @@ class TaskMethodResponseTest extends TestCase
 
         $this->assertSame('from', $response->sourceAccount());
         $this->assertSame(['id' => 't9'], $response->createSuccess('k1'));
-        $this->assertSame('forbidden', $response->createFailure('k2')['type']);
+        $this->assertSame('forbidden', $response->createFailure('k2')->getType());
     }
 
     public function testTaskParse(): void
