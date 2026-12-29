@@ -36,12 +36,12 @@ class EventPhysicalLocationParameters extends ResponseParameters
 
     public function attributes(): array
     {
-        return $this->parameter('locationTypes');
+        return $this->parameter('locationTypes') ?? [];
     }
 
     public function links(): array
     {
-        return $this->parameter('links');
+        return $this->parameter('links') ?? [];
     }
 
     public function relative(): EventRelativeTo|string|null
