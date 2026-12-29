@@ -40,28 +40,12 @@ class EventCommonParameters extends RequestParameters
         return $this;
     }
 
+    /**
+     * Set the duration, years and months are only accepted on intervals made by DateTime::diff()
+     */
     public function duration(DateInterval $value): static
     {
-        $format = '%rP';
-        if ($value->y > 0) {
-            $format .= '%yY';
-        }
-        if ($value->m > 0) {
-            $format .= '%mM';
-        }
-        if ($value->d > 0) {
-            $format .= '%dD';
-        }
-        if ($value->h > 0 || $value->i > 0) {
-            $format .= 'T';
-            if ($value->h > 0) {
-                $format .= '%hH';
-            }
-            if ($value->i > 0) {
-                $format .= '%iM';
-            }
-        }
-        $this->parameter('duration', $value->format($format));
+        $this->parameter('duration', RequestDate::duration($value));
         return $this;
     }
 
@@ -95,12 +79,18 @@ class EventCommonParameters extends RequestParameters
         return $this;
     }
 
+    /**
+     * @deprecated replaced by EventParameters::organizer() in draft-ietf-calext-jscalendarbis
+     */
     public function replies(array $value): static
     {
         $this->parameter('replyTo', $value);
         return $this;
     }
 
+    /**
+     * Set the sender email address, requires an organizer on the event
+     */
     public function sender(string $value): static
     {
         $this->parameter('sentBy', $value);
@@ -147,10 +137,10 @@ class EventCommonParameters extends RequestParameters
 
     public function virtualLocations(string $id): EventVirtualLocationParameters
     {
-        if (!isset($this->_parameters->locations?->$id)) {
-            $this->parameterStructured('locations', $id, new \stdClass());
+        if (!isset($this->_parameters->virtualLocations?->$id)) {
+            $this->parameterStructured('virtualLocations', $id, new \stdClass());
         }
-        return new EventVirtualLocationParameters($this->_parameters->locations->$id);
+        return new EventVirtualLocationParameters($this->_parameters->virtualLocations->$id);
     }
 
     public function links(string ...$value): static

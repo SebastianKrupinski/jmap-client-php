@@ -32,7 +32,7 @@ class ScriptValidate extends Response
     }
 
     /**
-     * Error type, for example invalidScript or blobNotFound
+     * Error type, for example invalidSieve or blobNotFound
      */
     public function errorType(): string|null
     {

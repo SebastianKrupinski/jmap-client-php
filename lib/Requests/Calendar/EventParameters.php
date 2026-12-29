@@ -108,6 +108,18 @@ class EventParameters extends EventCommonParameters
     /* Scheduling Properties */
 
     /**
+     * Set the calendar address of the organizer (e.g., mailto:jane@example.com)
+     *
+     * @param string $value The calendar address URI
+     * @return self Returns the current instance for method chaining
+     */
+    public function organizer(string $value): static
+    {
+        $this->parameter('organizerCalendarAddress', $value);
+        return $this;
+    }
+
+    /**
      * Get or create a recurrence rule parameters object for the event
      *
      * This method returns an EventRecurrenceRuleParameters object that can be used

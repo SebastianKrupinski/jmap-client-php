@@ -39,7 +39,7 @@ class CalendarPermissions extends RequestPermissions
 
     public function writePrivate(bool $value): static
     {
-        $this->parameter('mayWritePrivate', $value);
+        $this->parameter('mayUpdatePrivate', $value);
         return $this;
     }
 
@@ -51,7 +51,7 @@ class CalendarPermissions extends RequestPermissions
 
     public function manage(bool $value): static
     {
-        $this->parameter('mayAdmin', $value);
+        $this->parameter('mayShare', $value);
         return $this;
     }
 

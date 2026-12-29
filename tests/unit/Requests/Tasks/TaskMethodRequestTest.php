@@ -56,7 +56,7 @@ class TaskMethodRequestTest extends TestCase
             'p2' => ['mayReadItems' => true],
         ], $created['shareWith']);
         $this->assertSame(['@type' => 'OffsetTrigger', 'relativeTo' => 'start', 'offset' => 'PT10M'], $created['defaultAlertsWithTime']['d1']['trigger']);
-        $this->assertSame('PT9H0M', $created['defaultAlertsWithoutTime']['d2']['trigger']['offset']);
+        $this->assertSame('PT9H', $created['defaultAlertsWithoutTime']['d2']['trigger']['offset']);
     }
 
     public function testTaskListDefaultIsServerSet(): void

@@ -34,4 +34,10 @@ class EventParametersTest extends TestCase
 
         $this->assertSame(['1', 'b'], $parameters->in());
     }
+
+    public function testOrganizer(): void
+    {
+        $this->assertSame('mailto:jane@example.com', (new EventParameters(['organizerCalendarAddress' => 'mailto:jane@example.com']))->organizer());
+        $this->assertNull((new EventParameters([]))->organizer());
+    }
 }

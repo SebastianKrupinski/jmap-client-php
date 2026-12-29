@@ -53,7 +53,23 @@ class EventParticipantParameters extends ResponseParameters
         return $this->parameter('participationComment');
     }
 
+    public function role(): EventParticipantRole|string|null
+    {
+        $value = $this->parameter('role');
+        return is_string($value) ? (EventParticipantRole::tryFrom($value) ?? $value) : null;
+    }
+
     /**
+     * Whether the participant owns the event, also when a server only sends the older owner role
+     */
+    public function owner(): bool
+    {
+        return (bool) ($this->parameter('isOwner') ?? in_array(EventParticipantRole::Owner, $this->roles(), true));
+    }
+
+    /**
+     * @deprecated replaced by role() and owner() in draft-ietf-calext-jscalendarbis
+     *
      * @return array<int,EventParticipantRole|string> roles, a role this library does not know is returned as a string
      */
     public function roles(): array

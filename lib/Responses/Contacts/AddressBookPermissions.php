@@ -30,6 +30,6 @@ class AddressBookPermissions extends ResponsePermissions
 
     public function manage(): bool|null
     {
-        return $this->parameter('mayAdmin');
+        return $this->parameter('mayShare');
     }
 }
