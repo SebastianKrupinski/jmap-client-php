@@ -286,7 +286,7 @@ $state = $changes->state();
 The optional `pageLimit` constructor argument caps the size of every page, e.g. `new Traverser($client, 100)`. A smaller limit on the query, or a `maxChanges` on the changes request, is kept, and gets never exceed the server `maxObjectsInGet`.
 A `QueryChangedException` is thrown when the query result changes while paging, and a `MethodException` when the server rejects a call.
 When the server can no longer calculate the changes since a state, `changes()` throws a `CannotCalculateChangesException` (a `MethodException`): invalidate what you hold, fetch everything again and follow the changes from the new state.
-`ResponseException::exception()` returns the matching exception without throwing it, should you want to throw one yourself.
+`perform()` returns the same exceptions without throwing them, see [Error Handling](#error-handling).
 
 ### Working with Contacts
 
@@ -625,7 +625,7 @@ $client = new Client('jmap.example.com:443', $authentication, $http);
 
 The exceptions changed in 3.0, see [UPGRADE.md](UPGRADE.md) when coming from 2.x.
 
-The JMAP client returns `ResponseException` objects when JMAP-level errors occur. Here's how to handle them:
+The JMAP client returns a `ResponseException` when a JMAP-level error occurs, it does not throw it. Here's how to handle them:
 
 ```php
 use JmapClient\Requests\Contacts\AddressBookGet;
@@ -647,8 +647,8 @@ try {
     $result = $response->response(0);
     
     // Check if the response is an error
-    // $result->exception() gives the typed MethodException for it (e.g. StateMismatchException)
-    // without throwing it, so you can throw it or act on its class
+    // it is a typed exception (e.g. StateMismatchException) that was not thrown,
+    // so you can throw it or act on its class
     if ($result instanceof ResponseException) {
         $errorType = $result->type(); // e.g., 'unknownMethod', 'invalidArguments'
         $errorMessage = $result->description();
@@ -685,7 +685,7 @@ try {
 
 ### Common JMAP Error Types
 
-Every method error type RFC 8620 defines has its own `MethodException` subclass named after it in `JmapClient\Exceptions\Method` (`unknownMethod` is an `UnknownMethodException`, `stateMismatch` a `StateMismatchException` and so on), so you can catch the ones you can recover from. A type the library does not know is a plain `MethodException`. `perform()` does not throw these, as the other calls of a request may have succeeded: an error is a `ResponseException` at its position in the bundle, and its `exception()` returns the typed exception for you to throw or inspect. The `Traverser` throws them.
+Every method error type RFC 8620 defines has its own `MethodException` subclass named after it in `JmapClient\Exceptions\Method` (`unknownMethod` is an `UnknownMethodException`, `stateMismatch` a `StateMismatchException` and so on), so you can catch the ones you can recover from. A type the library does not know is a plain `MethodException`. `perform()` does not throw these, as the other calls of a request may have succeeded: an error is the typed exception at its position in the bundle, for you to throw or inspect. All of them extend `ResponseException`. The `Traverser` throws them.
 
 A call can also succeed while some of its objects fail. `createFailure()`, `updateFailure()` and `deleteFailure()` of a set, copy or import response return the error as an `ObjectException` without throwing it, and `getError()` on it returns the array the server sent. Each error type has its own subclass named after it in `JmapClient\Exceptions\Object` (`alreadyExists` is an `AlreadyExistsException`, `mailboxHasEmail` a `MailboxHasEmailException` and so on), and a type the library does not know is a plain `ObjectException`. Note that `Object\ForbiddenException` is for a single object, and `Method\ForbiddenException` for a whole call.
 
