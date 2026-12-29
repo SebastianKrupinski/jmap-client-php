@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace JmapClient\Tests\Unit\Responses\Calendar;
 
 use JmapClient\Responses\Calendar\EventParameters;
+use JmapClient\Responses\Calendar\EventPhysicalLocationParameters;
 use PHPUnit\Framework\TestCase;
 
 class EventParametersTest extends TestCase
@@ -52,5 +53,15 @@ class EventParametersTest extends TestCase
 
         $this->assertNull((new EventParameters([]))->baseEventId());
         $this->assertNull((new EventParameters([]))->recurrenceId());
+    }
+
+    public function testMissingValues(): void
+    {
+        $this->assertSame([], (new EventParameters([]))->localizations());
+        $this->assertNull((new EventParameters([]))->priority());
+        $this->assertSame(0, (new EventParameters(['priority' => 0]))->priority());
+        $this->assertSame(1, (new EventParameters(['priority' => '1']))->priority());
+        $this->assertSame([], (new EventPhysicalLocationParameters([]))->attributes());
+        $this->assertSame([], (new EventPhysicalLocationParameters([]))->links());
     }
 }

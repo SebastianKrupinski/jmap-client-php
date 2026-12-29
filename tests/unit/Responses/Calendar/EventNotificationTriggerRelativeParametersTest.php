@@ -28,4 +28,18 @@ class EventNotificationTriggerRelativeParametersTest extends TestCase
 
         $this->assertSame(EventRelativeTo::Start, $trigger->anchor());
     }
+
+    public function testOffsetSign(): void
+    {
+        $offset = static fn (string $value): string => (new EventNotificationTriggerRelativeParameters(['offset' => $value]))->offset()->format('%R%i');
+
+        $this->assertSame('+5', $offset('PT5M'));
+        $this->assertSame('+5', $offset('+PT5M'));
+        $this->assertSame('-5', $offset('-PT5M'));
+    }
+
+    public function testOffsetMissing(): void
+    {
+        $this->assertNull((new EventNotificationTriggerRelativeParameters([]))->offset());
+    }
 }
