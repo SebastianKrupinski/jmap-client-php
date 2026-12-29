@@ -29,15 +29,17 @@ class EventNotificationTriggerRelativeParameters extends ResponseParameters
         return (is_string($value) ? EventRelativeTo::tryFrom($value) : null) ?? EventRelativeTo::Start;
     }
 
-    public function offset(): DateInterval
+    /**
+     * Returns the offset, inverted when it is before the anchor, null if it is missing
+     */
+    public function offset(): DateInterval|null
     {
         $value = $this->parameter('offset');
-        if (strpos($value, '-') === 0) {
-            $value = new DateInterval(ltrim($value, '-'));
-            $value->invert = 1;
-            return $value;
-        } else {
-            return new DateInterval($value);
+        if (!is_string($value) || $value === '') {
+            return null;
         }
+        $interval = new DateInterval(ltrim($value, '+-'));
+        $interval->invert = $value[0] === '-' ? 1 : 0;
+        return $interval;
     }
 }

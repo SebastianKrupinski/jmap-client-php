@@ -77,7 +77,7 @@ class EventCommonParameters extends ResponseParameters
 
     public function priority(): int|null
     {
-        return (int)$this->parameter('priority') ?? null;
+        return $this->parameter('priority') !== null ? (int)$this->parameter('priority') : null;
     }
 
     public function privacy(): EventPrivacy|string|null
@@ -166,7 +166,7 @@ class EventCommonParameters extends ResponseParameters
 
     public function localizations(): array
     {
-        return $this->parameter('localizations');
+        return $this->parameter('localizations') ?? [];
     }
 
     /* Categorization Properties */

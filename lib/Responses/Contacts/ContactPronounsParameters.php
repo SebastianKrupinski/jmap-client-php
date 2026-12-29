@@ -50,6 +50,7 @@ class ContactPronounsParameters extends ResponseParameters
      */
     public function preference(): int|null
     {
-        return $this->parameter('pref');
+        $value = $this->parameter('pref');
+        return $value !== null ? (int)$value : null;
     }
 }

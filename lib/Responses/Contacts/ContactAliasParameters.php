@@ -32,6 +32,7 @@ class ContactAliasParameters extends ResponseParameters
 
     public function priority(): int|null
     {
-        return (int)$this->parameter('pref');
+        $value = $this->parameter('pref');
+        return $value !== null ? (int)$value : null;
     }
 }

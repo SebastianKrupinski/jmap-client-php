@@ -20,7 +20,7 @@ class ResponseGet extends Response
         // evaluate if class was found
         if ($class !== null) {
             // convert response objects to classes
-            foreach ($this->_response[self::RESPONSE_OBJECT]['list'] as $key => $entry) {
+            foreach ($this->_response[self::RESPONSE_OBJECT]['list'] ?? [] as $key => $entry) {
                 $this->_response[self::RESPONSE_OBJECT]['list'][$key] = new $class($entry);
             }
         }

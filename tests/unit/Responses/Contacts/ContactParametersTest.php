@@ -9,7 +9,12 @@ declare(strict_types=1);
 
 namespace JmapClient\Tests\Unit\Responses\Contacts;
 
+use JmapClient\Responses\Contacts\ContactAliasParameters;
+use JmapClient\Responses\Contacts\ContactEmailParameters;
 use JmapClient\Responses\Contacts\ContactParameters;
+use JmapClient\Responses\Contacts\ContactPhoneParameters;
+use JmapClient\Responses\Contacts\ContactPronounsParameters;
+use JmapClient\Responses\Contacts\ContactResourceParameters;
 use PHPUnit\Framework\TestCase;
 
 class ContactParametersTest extends TestCase
@@ -37,5 +42,16 @@ class ContactParametersTest extends TestCase
     {
         $this->assertNull((new ContactParameters(['keywords' => []]))->tags());
         $this->assertNull((new ContactParameters([]))->tags());
+    }
+
+    public function testPriority(): void
+    {
+        foreach ([ContactAliasParameters::class, ContactEmailParameters::class, ContactPhoneParameters::class, ContactResourceParameters::class] as $class) {
+            $this->assertNull((new $class([]))->priority());
+            $this->assertSame(1, (new $class(['pref' => 1]))->priority());
+            $this->assertSame(1, (new $class(['pref' => '1']))->priority());
+        }
+        $this->assertNull((new ContactPronounsParameters([]))->preference());
+        $this->assertSame(1, (new ContactPronounsParameters(['pref' => '1']))->preference());
     }
 }
