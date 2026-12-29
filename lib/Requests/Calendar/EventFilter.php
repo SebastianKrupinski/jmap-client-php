@@ -70,12 +70,18 @@ class EventFilter extends RequestFilter
         return $this;
     }
 
+    /**
+     * Match the name or email of a participant
+     */
     public function attendee(string $value): static
     {
-        $this->condition('attendee', $value);
+        $this->condition('participant', $value);
         return $this;
     }
 
+    /**
+     * @deprecated not a condition in draft-ietf-jmap-calendars, servers may reject it
+     */
     public function participation(EventParticipationStatus|string $value): static
     {
         $this->condition('participationStatus', $value instanceof EventParticipationStatus ? $value->value : $value);
