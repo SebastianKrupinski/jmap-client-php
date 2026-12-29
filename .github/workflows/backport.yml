@@ -59,7 +59,7 @@ jobs:
 
           parse_targets() { tr -d '\r' | grep -oP '^\s*/backport\s+to\s+\K\S+' || true; }
           react() { [ -n "$COMMENT_ID" ] && gh api -X POST "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content="$1" >/dev/null || true; }
-          comment() { gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$1"; }
+          comment() { gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$1" || echo "::error::Could not comment on #$PR_NUMBER, check the token permissions."; }
 
           # Only users with write, maintain or admin permission on the
           # repository may request backports (checked live via the API).
@@ -159,8 +159,13 @@ jobs:
 
             # shellcheck disable=SC2086
             if git cherry-pick -x $commits; then
-              git push origin "$branch"
-              open_pr "$target" "$branch"
+              if git push origin "$branch" 2>&1 | tee /tmp/push-log; then
+                open_pr "$target" "$branch"
+              else
+                reason=$(grep -m1 'rejected\]' /tmp/push-log || tail -n1 /tmp/push-log); reason=${reason//\`/}
+                comment "⚠️ Backport to \`$target\` failed, the branch could not be pushed: \`$reason\`. Comment \`/backport to $target\` again to retry."
+                failed=1
+              fi
             else
               git cherry-pick --abort || true
               comment "$(printf '%s\n' \
