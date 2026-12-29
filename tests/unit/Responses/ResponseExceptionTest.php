@@ -9,8 +9,11 @@ declare(strict_types=1);
 
 namespace JmapClient\Tests\Unit\Responses;
 
+use JmapClient\Exceptions\Method\ForbiddenException;
 use JmapClient\Exceptions\Method\StateMismatchException;
+use JmapClient\Exceptions\MethodException;
 use JmapClient\Responses\ResponseBundle;
+use JmapClient\Responses\ResponseClasses;
 use JmapClient\Responses\ResponseException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -81,9 +84,46 @@ class ResponseExceptionTest extends TestCase
         $exception = $response->exception($previous);
 
         $this->assertInstanceOf(StateMismatchException::class, $exception);
-        $this->assertSame($response, $exception->getResponse());
+        $this->assertSame('set-1', $exception->identifier());
         $this->assertSame('stateMismatch: state changed', $exception->getMessage());
         $this->assertSame($previous, $exception->getPrevious());
         $this->assertNotSame($exception, $response->exception(), 'a new exception is built on every call');
+    }
+
+    public function testBundleReturnsTypedExceptions(): void
+    {
+        $bundle = new ResponseBundle(['methodResponses' => [
+            ['error', ['type' => 'stateMismatch', 'description' => 'state changed'], 'set-1'],
+            ['error', ['type' => 'vendorSpecificError'], 'set-2'],
+        ]]);
+
+        $this->assertInstanceOf(ResponseException::class, $bundle->response(0));
+        $this->assertSame(StateMismatchException::class, $bundle->response(0)::class);
+        $this->assertSame('set-1', $bundle->response(0)->identifier());
+        $this->assertSame(MethodException::class, $bundle->response(1)::class);
+    }
+
+    public function testResponseCanBeThrown(): void
+    {
+        $bundle = new ResponseBundle(['methodResponses' => [['error', ['type' => 'forbidden', 'description' => 'no access'], 'set-1']]]);
+
+        $this->expectException(ResponseException::class);
+        $this->expectExceptionMessage('forbidden: no access');
+        throw $bundle->first();
+    }
+
+    public function testBundleKeepsAConfiguredErrorClass(): void
+    {
+        $custom = new class () extends ResponseException {};
+        $class = ResponseClasses::getCommand('error');
+        ResponseClasses::setCommand('error', $custom::class);
+        try {
+            $bundle = new ResponseBundle(['methodResponses' => [['error', ['type' => 'forbidden'], 'set-1']]]);
+        } finally {
+            ResponseClasses::setCommand('error', $class);
+        }
+
+        $this->assertSame($custom::class, $bundle->first()::class);
+        $this->assertInstanceOf(ForbiddenException::class, $bundle->first()->exception());
     }
 }

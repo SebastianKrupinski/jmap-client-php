@@ -12,20 +12,13 @@ namespace JmapClient\Exceptions;
 use JmapClient\Responses\ResponseException;
 
 /**
- * Thrown when the server answers a method call with a method level error (RFC 8620 section 3.6.2)
+ * Method level error the server answers a method call with (RFC 8620 section 3.6.2)
  */
-class MethodException extends \RuntimeException
+class MethodException extends ResponseException
 {
-    public function __construct(
-        private ResponseException $response,
-        ?\Throwable $previous = null,
-    ) {
-        parent::__construct($response->type() . ': ' . $response->description(), 0, $previous);
-    }
-
     public function getResponse(): ResponseException
     {
-        return $this->response;
+        return $this;
     }
 
     /**
@@ -33,6 +26,6 @@ class MethodException extends \RuntimeException
      */
     public function getType(): string
     {
-        return $this->response->type();
+        return $this->type();
     }
 }
