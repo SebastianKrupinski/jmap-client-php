@@ -45,4 +45,11 @@ class ResponseSetTest extends TestCase
         $this->assertSame([], $response->updateFailures());
         $this->assertSame([], $response->deleteFailures());
     }
+
+    public function testEmptyFailureListsAreNotFailures(): void
+    {
+        $this->assertFalse((new ResponseSet(['Mailbox/set', ['notCreated' => [], 'notUpdated' => [], 'notDestroyed' => []], 'set-1']))->failures());
+        $this->assertFalse((new ResponseSet(['Mailbox/set', ['notCreated' => null], 'set-1']))->failures());
+        $this->assertTrue((new ResponseSet(['Mailbox/set', ['notCreated' => [], 'notDestroyed' => ['d1' => ['type' => 'notFound']]], 'set-1']))->failures());
+    }
 }

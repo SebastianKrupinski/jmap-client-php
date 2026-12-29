@@ -66,9 +66,9 @@ class ResponseSet extends Response
 
     public function failures(): bool
     {
-        return isset($this->_response[self::RESPONSE_OBJECT]['notCreated']) ||
-               isset($this->_response[self::RESPONSE_OBJECT]['notUpdated']) ||
-               isset($this->_response[self::RESPONSE_OBJECT]['notDestroyed']);
+        return !empty($this->_response[self::RESPONSE_OBJECT]['notCreated']) ||
+               !empty($this->_response[self::RESPONSE_OBJECT]['notUpdated']) ||
+               !empty($this->_response[self::RESPONSE_OBJECT]['notDestroyed']);
     }
 
     /**

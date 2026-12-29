@@ -12,7 +12,10 @@ namespace JmapClient\Responses;
 use JmapClient\Exceptions\ExceptionFactory;
 use JmapClient\Exceptions\MethodException;
 
-class ResponseException
+/**
+ * Response to a call that failed (RFC 8620 section 3.6.2), returned and not thrown by the client
+ */
+class ResponseException extends \RuntimeException
 {
     public const RESPONSE_OPERATION = 0;
     public const RESPONSE_OBJECT = 1;
@@ -120,9 +123,10 @@ class ResponseException
 
     protected array $_response = [];
 
-    public function __construct(array $response = [])
+    public function __construct(array $response = [], ?\Throwable $previous = null)
     {
         $this->_response = $response;
+        parent::__construct($this->type() . ': ' . $this->description(), 0, $previous);
     }
 
     public function identifier(): string
@@ -141,13 +145,10 @@ class ResponseException
     }
 
     /**
-     * The exception for this error, of the subclass for its type, e.g. StateMismatchException
-     *
-     * It is built on every call and not thrown, so the caller decides whether the error is fatal,
-     * and its stack trace starts where the caller asked for it.
+     * Returns a new typed exception for this error, its stack trace starts where this is called
      */
     public function exception(?\Throwable $previous = null): MethodException
     {
-        return ExceptionFactory::fromMethodResponse($this, $previous);
+        return ExceptionFactory::fromMethodResponse($this->_response, $previous);
     }
 }

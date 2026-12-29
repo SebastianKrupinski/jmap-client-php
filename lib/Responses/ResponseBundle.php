@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace JmapClient\Responses;
 
+use JmapClient\Exceptions\ExceptionFactory;
+
 class ResponseBundle
 {
     protected array $_responses = [];
@@ -33,7 +35,9 @@ class ResponseBundle
 
         foreach ($this->_responses['methodResponses'] as $key => $entry) {
             $class = ResponseClasses::getCommand($entry[0]);
-            if ($class !== null) {
+            if ($class === ResponseException::class) {
+                $this->_responses['methodResponses'][$key] = ExceptionFactory::fromMethodResponse($entry);
+            } elseif ($class !== null) {
                 $this->_responses['methodResponses'][$key] = new $class($entry);
             }
         }
