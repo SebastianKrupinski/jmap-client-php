@@ -40,4 +40,12 @@ class ResponseGet extends Response
     {
         return $this->_response[self::RESPONSE_OBJECT]['list'][$position] ?? null;
     }
+
+    /**
+     * @return list<string> ids that were not found
+     */
+    public function notFound(): array
+    {
+        return $this->_response[self::RESPONSE_OBJECT]['notFound'] ?? [];
+    }
 }
