@@ -2,7 +2,7 @@ name: Integration Tests
 
 on:
   pull_request:
-    branches: ["main"]
+    branches: ["main", "stable*"]
   workflow_dispatch:
 
 env:
@@ -92,7 +92,7 @@ jobs:
         run: composer install --prefer-dist --no-progress --no-interaction
 
       - name: Run integration tests
-        run: composer test:integration
+        run: composer test:integration -- --display-notices
 
       - name: Print Stalwart logs
         if: ${{ failure() }}
