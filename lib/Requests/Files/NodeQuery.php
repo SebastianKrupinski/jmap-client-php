@@ -28,6 +28,9 @@ class NodeQuery extends RequestQuery
         return parent::sort();
     }
 
+    /**
+     * Limit how deep in the tree nodes can match, counted from the top level (0) whatever the filter
+     */
     public function depth(?int $value): static
     {
         $this->_command['depth'] = $value;

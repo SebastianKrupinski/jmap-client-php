@@ -16,6 +16,7 @@ use JmapClient\Requests\Files\NodeCopy;
 use JmapClient\Requests\Files\NodeGet;
 use JmapClient\Requests\Files\NodePermissions;
 use JmapClient\Requests\Files\NodeQuery;
+use JmapClient\Requests\Files\NodeQueryChanges;
 use JmapClient\Requests\Files\NodeSet;
 use JmapClient\Requests\RequestBundle;
 use PHPUnit\Framework\TestCase;
@@ -189,5 +190,17 @@ class NodeRequestTest extends TestCase
         $request->onExists(NodeOnExists::Replace)->onExists(null);
 
         $this->assertNull($this->calls($request)[0][1]['onExists']);
+    }
+
+    public function testQueryAndQueryChangesSendDepth(): void
+    {
+        $query = (new NodeQuery('account-1'))->depth(0);
+        $changes = (new NodeQueryChanges('account-1'))->depth(2);
+
+        $calls = $this->calls($query, $changes);
+
+        $this->assertSame(0, $calls[0][1]['depth']);
+        $this->assertSame('FileNode/queryChanges', $calls[1][0]);
+        $this->assertSame(2, $calls[1][1]['depth']);
     }
 }
