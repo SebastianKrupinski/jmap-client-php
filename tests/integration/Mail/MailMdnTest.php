@@ -79,7 +79,8 @@ class MailMdnTest extends TestCase
 
     private function upload(string ...$lines): string
     {
-        $result = json_decode($this->client->upload($this->account->id(), 'message/rfc822', implode("\r\n", $lines)), true);
+        $message = implode("\r\n", $lines);
+        $result = json_decode($this->client->upload($this->account->id(), 'message/rfc822', $message), true);
         $this->assertArrayHasKey('blobId', $result, 'Upload did not return a blobId');
         return $result['blobId'];
     }
