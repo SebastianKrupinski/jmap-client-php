@@ -16,6 +16,8 @@ class Request implements \JsonSerializable
     public const REQUEST_IDENTIFIER = 2;
 
     protected string $_space;
+    /** @var list<string> further namespaces the method needs */
+    protected array $_spaceRequired = [];
     protected string $_class;
     protected string $_method;
     protected ?string $_account = null;
@@ -142,6 +144,14 @@ class Request implements \JsonSerializable
     public function getNamespace(): string
     {
         return $this->_space;
+    }
+
+    /**
+     * @return list<string> every namespace the request needs
+     */
+    public function getNamespaces(): array
+    {
+        return [$this->getNamespace(), ...$this->_spaceRequired];
     }
 
     public function setNamespace(string $space): void

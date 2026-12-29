@@ -480,6 +480,34 @@ The quota extension also supports `QuotaChanges`, `QuotaQuery`, and
 `QuotaQueryChanges`. Query filters cover `name`, `scope`, `resource`, and
 `type`; sorting is available for `name` and `used`.
 
+### Read Receipts (RFC 9007)
+
+A message asks for a read receipt with the `Disposition-Notification-To` header,
+which can be set with `header()` when creating it. The receipt is sent from one
+of the identities of the account.
+
+```php
+use JmapClient\Enums\Mail\MailMdnType;
+use JmapClient\Requests\Mail\MailMdnSend;
+
+if ($client->sessionCapable('mdn')) {
+    $account = $client->sessionAccountDefault('mail');
+    $request = new MailMdnSend($account->id());
+    $request->identity($identityId);
+    $request->send('r1', $messageId)->disposition(MailMdnType::Displayed);
+
+    $result = $client->perform([$request])->first();
+    if ($result->failures()) {
+        echo $result->sendFailure('r1')['type'];
+    }
+}
+```
+
+The message is marked with the `$mdnsent` keyword once the receipt is sent, and
+a second receipt for it fails with `mdnAlreadySent`. Ask the user before sending
+one, as it tells the sender that the message was read. `MailMdnParse` reads
+received receipts from their blobs.
+
 ### Sieve Scripts (RFC 9661)
 
 Script content is stored as a blob, so it is uploaded first and then referenced

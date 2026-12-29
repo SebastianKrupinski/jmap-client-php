@@ -33,9 +33,11 @@ class RequestBundle implements JsonSerializable
     public function appendRequest(Request ...$requests): static
     {
         foreach ($requests as $request) {
-            // check if name space exist already
-            if (array_search($request->getNamespace(), $this->_requests['using']) === false) {
-                $this->_requests['using'][] = $request->getNamespace();
+            foreach ($request->getNamespaces() as $namespace) {
+                // check if name space exist already
+                if (!in_array($namespace, $this->_requests['using'], true)) {
+                    $this->_requests['using'][] = $namespace;
+                }
             }
             $this->_requests['methodCalls'][] = $request;
         }
