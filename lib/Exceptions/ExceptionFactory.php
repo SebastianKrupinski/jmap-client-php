@@ -26,10 +26,12 @@ final class ExceptionFactory
      * Every error type RFC 8620 defines has its own subclass, so a caller can catch the ones it
      * recovers from, e.g. CannotCalculateChangesException by fetching everything again. Any other
      * type, such as one a specification extending JMAP defines, is a plain MethodException.
+     *
+     * @param array{0: string, 1: array<string, mixed>, 2?: string} $response error response the server sent
      */
-    public static function fromMethodResponse(ResponseException $response, ?\Throwable $previous = null): MethodException
+    public static function fromMethodResponse(array $response, ?\Throwable $previous = null): MethodException
     {
-        return match ($response->type()) {
+        return match ($response[ResponseException::RESPONSE_OBJECT]['type'] ?? null) {
             // applicable to any method (RFC 8620 section 3.6.2)
             ResponseException::SERVER_UNAVAILABLE => new Method\ServerUnavailableException($response, $previous),
             ResponseException::SERVER_FAIL => new Method\ServerFailException($response, $previous),

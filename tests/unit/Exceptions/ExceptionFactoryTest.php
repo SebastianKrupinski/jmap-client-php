@@ -110,15 +110,19 @@ class ExceptionFactoryTest extends TestCase
     public function testEveryMethodErrorHasItsOwnException(string $type, string $class): void
     {
         $previous = new \RuntimeException('cause');
-        $response = new ResponseException(['error', ['type' => $type, 'description' => 'details'], '0']);
+        $response = ['error', ['type' => $type, 'description' => 'details'], '0'];
 
         $exception = ExceptionFactory::fromMethodResponse($response, $previous);
 
         $this->assertSame($class, $exception::class);
         $this->assertInstanceOf(MethodException::class, $exception);
+        $this->assertInstanceOf(ResponseException::class, $exception);
+        $this->assertSame($type, $exception->type());
         $this->assertSame($type, $exception->getType());
+        $this->assertSame('details', $exception->description());
+        $this->assertSame('0', $exception->identifier());
         $this->assertSame($type . ': details', $exception->getMessage());
-        $this->assertSame($response, $exception->getResponse());
+        $this->assertSame($exception, $exception->getResponse());
         $this->assertSame($previous, $exception->getPrevious());
     }
 
@@ -133,7 +137,7 @@ class ExceptionFactoryTest extends TestCase
 
     public function testUnknownMethodErrorIsMethodException(): void
     {
-        $response = new ResponseException(['error', ['type' => 'vendorSpecificError', 'description' => 'details'], '0']);
+        $response = ['error', ['type' => 'vendorSpecificError', 'description' => 'details'], '0'];
 
         $exception = ExceptionFactory::fromMethodResponse($response);
 

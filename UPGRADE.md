@@ -105,6 +105,27 @@ Reading is not affected: `roles()` and `replies()` of event responses still retu
 A position never matched, as the server returns the messages keyed by blob id.
 `notFound()` and `notParsable()` list the blob ids that failed.
 
+### `ResponseException` is an exception
+
+The response to a call that failed is now an exception of the class for its error type, e.g.
+`JmapClient\Exceptions\Method\StateMismatchException`. It is still returned by `perform()` and not thrown.
+
+```php
+$result = $client->perform([$request])->first();
+if ($result instanceof StateMismatchException) {
+    // synchronize again
+} elseif ($result instanceof ResponseException) {
+    throw $result;
+}
+```
+
+Checks for `ResponseException` and its methods and constants work as before. What changed:
+
+- `MethodException` extends `ResponseException`. Its constructor and `ExceptionFactory::fromMethodResponse()` take the response array the server sent instead of a `ResponseException`.
+- `MethodException::getResponse()` returns the exception itself.
+- A subclass of `ResponseException` must be compatible with `RuntimeException`, and call the parent constructor if it has its own.
+- `exception()` still returns a new exception, use it when the stack trace should start where you throw it.
+
 ### New
 
 - `notFound()` of get responses returns the ids the server did not find.
