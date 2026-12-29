@@ -57,6 +57,7 @@ class ResponseClasses
         'Email/get' => 'JmapClient\Responses\Mail\MailGet',
         'Email/set' => 'JmapClient\Responses\Mail\MailSet',
         'Email/copy' => 'JmapClient\Responses\Mail\MailCopy',
+        'Email/import' => 'JmapClient\Responses\Mail\MailImport',
         'Email/changes' => 'JmapClient\Responses\Mail\MailChanges',
         'Email/query' => 'JmapClient\Responses\Mail\MailQuery',
         'Email/queryChanges' => 'JmapClient\Responses\Mail\MailQueryChanges',
