@@ -126,6 +126,10 @@ Checks for `ResponseException` and its methods and constants work as before. Wha
 - A subclass of `ResponseException` must be compatible with `RuntimeException`, and call the parent constructor if it has its own.
 - `exception()` still returns a new exception, use it when the stack trace should start where you throw it.
 
+### Missing priorities are `null`
+
+`priority()` of events and contact nicknames returned 0 when the server sent none and now returns `null`.
+
 ### New
 
 - `notFound()` of get responses returns the ids the server did not find.

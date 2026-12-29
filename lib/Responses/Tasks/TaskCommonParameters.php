@@ -93,8 +93,7 @@ class TaskCommonParameters extends ResponseParameters
 
     public function priority(): int|null
     {
-        $value = $this->parameter('priority');
-        return is_int($value) ? $value : null;
+        return $this->parameter('priority') !== null ? (int)$this->parameter('priority') : null;
     }
 
     public function privacy(): EventPrivacy|string|null

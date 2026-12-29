@@ -239,4 +239,11 @@ class TaskParametersTest extends TestCase
         $this->assertSame(EventAlertAction::Display, $alert->action());
         $this->assertInstanceOf(DateInterval::class, $alert->trigger()->offset());
     }
+
+    public function testPriority(): void
+    {
+        $this->assertNull((new TaskParameters([]))->priority());
+        $this->assertSame(0, (new TaskParameters(['priority' => 0]))->priority());
+        $this->assertSame(1, (new TaskParameters(['priority' => '1']))->priority());
+    }
 }
