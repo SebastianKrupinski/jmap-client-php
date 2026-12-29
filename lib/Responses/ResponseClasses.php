@@ -19,6 +19,7 @@ class ResponseClasses
         'VacationResponse' => 'JmapClient\Responses\Mail\MailVacationParameters',
         'Email' => 'JmapClient\Responses\Mail\MailParameters',
         'EmailSubmission' => 'JmapClient\Responses\Mail\MailSubmissionParameters',
+        'MDN' => 'JmapClient\Responses\Mail\MailMdnParameters',
         'Calendar' => 'JmapClient\Responses\Calendar\CalendarParameters',
         'CalendarEvent' => 'JmapClient\Responses\Calendar\EventParameters',
         'AddressBook' => 'JmapClient\Responses\Contacts\AddressBookParameters',
@@ -68,6 +69,9 @@ class ResponseClasses
         'EmailSubmission/changes' => 'JmapClient\Responses\Mail\MailSubmissionChanges',
         'EmailSubmission/query' => 'JmapClient\Responses\Mail\MailSubmissionQuery',
         'EmailSubmission/queryChanges' => 'JmapClient\Responses\Mail\MailSubmissionQueryChanges',
+        // Mail Read Receipts
+        'MDN/send' => 'JmapClient\Responses\Mail\MailMdnSend',
+        'MDN/parse' => 'JmapClient\Responses\Mail\MailMdnParse',
         // Mail Thread
         'Thread/get' => 'JmapClient\Responses\Mail\MailThreadGet',
         'Thread/changes' => 'JmapClient\Responses\Mail\MailThreadChanges',
