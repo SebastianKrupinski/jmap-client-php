@@ -43,8 +43,19 @@ class AddressBookParameters extends RequestParameters
         return $this;
     }
 
-    public function sharees(string $id, ?AddressBookPermissions $permissions = null): AddressBookPermissions
+    /**
+     * Get or create a sharee, or clear all shares with null
+     *
+     * @param string|null $id Principal ID
+     * @param AddressBookPermissions|null $permissions Optional rights to bind
+     * @return ($id is null ? static : AddressBookPermissions)
+     */
+    public function sharees(string|null $id, ?AddressBookPermissions $permissions = null): AddressBookPermissions|static
     {
+        if ($id === null) {
+            return $this->parameter('shareWith', null);
+        }
+
         if (!isset($this->_parameters->shareWith) || !is_object($this->_parameters->shareWith)) {
             $this->_parameters->shareWith = new \stdClass();
         }

@@ -112,8 +112,19 @@ class NodeParameters extends RequestParameters
         return $this;
     }
 
-    public function sharees(string $id, ?NodePermissions $permissions = null): NodePermissions
+    /**
+     * Get or create a sharee, or clear all shares with null
+     *
+     * @param string|null $id Principal ID
+     * @param NodePermissions|null $permissions Optional rights to bind
+     * @return ($id is null ? static : NodePermissions)
+     */
+    public function sharees(string|null $id, ?NodePermissions $permissions = null): NodePermissions|static
     {
+        if ($id === null) {
+            return $this->parameter('shareWith', null);
+        }
+
         if (!isset($this->_parameters->shareWith) || !is_object($this->_parameters->shareWith)) {
             $this->_parameters->shareWith = new \stdClass();
         }
