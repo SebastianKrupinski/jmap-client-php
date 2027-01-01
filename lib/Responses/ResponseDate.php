@@ -9,11 +9,12 @@ declare(strict_types=1);
 
 namespace JmapClient\Responses;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 
 /**
- * Parses the JMAP date types into date objects, missing or invalid values return null
+ * Parses the JMAP date and duration types into objects, missing or invalid values return null
  */
 final class ResponseDate
 {
@@ -47,6 +48,23 @@ final class ResponseDate
     public static function offset(mixed $value): DateTimeImmutable|null
     {
         return self::parse($value, null);
+    }
+
+    /**
+     * Duration or SignedDuration, with an optional leading sign
+     */
+    public static function duration(mixed $value): DateInterval|null
+    {
+        if (!is_string($value) || $value === '') {
+            return null;
+        }
+        try {
+            $duration = new DateInterval(ltrim($value, '+-'));
+        } catch (\Exception) {
+            return null;
+        }
+        $duration->invert = $value[0] === '-' ? 1 : 0;
+        return $duration;
     }
 
     private static function parse(mixed $value, ?DateTimeZone $zone): DateTimeImmutable|null

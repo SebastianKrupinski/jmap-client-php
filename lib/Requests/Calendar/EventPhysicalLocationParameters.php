@@ -52,6 +52,7 @@ class EventPhysicalLocationParameters extends RequestParameters
 
     public function attributes(string ...$value): static
     {
+        $collection = [];
         foreach ($value as $entry) {
             $collection[$entry] = true;
         }

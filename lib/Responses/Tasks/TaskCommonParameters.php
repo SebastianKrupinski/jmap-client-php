@@ -46,14 +46,20 @@ class TaskCommonParameters extends ResponseParameters
 
     /* Scheduling Properties */
 
-    public function starts(): DateTimeImmutable|null
+    /**
+     * @param string|null $timeZone time zone to read the date in when this object has none of its own, as an override of a recurrence
+     */
+    public function starts(?string $timeZone = null): DateTimeImmutable|null
     {
-        return ResponseDate::local($this->parameter('start'), $this->parameter('timeZone'));
+        return ResponseDate::local($this->parameter('start'), $this->parameter('timeZone') ?? $timeZone);
     }
 
-    public function due(): DateTimeImmutable|null
+    /**
+     * @param string|null $timeZone time zone to read the date in when this object has none of its own, as an override of a recurrence
+     */
+    public function due(?string $timeZone = null): DateTimeImmutable|null
     {
-        return ResponseDate::local($this->parameter('due'), $this->parameter('timeZone'));
+        return ResponseDate::local($this->parameter('due'), $this->parameter('timeZone') ?? $timeZone);
     }
 
     public function estimatedDuration(): DateInterval|null
@@ -214,16 +220,6 @@ class TaskCommonParameters extends ResponseParameters
      */
     protected static function duration(mixed $value): DateInterval|null
     {
-        if (!is_string($value) || $value === '') {
-            return null;
-        }
-        $invert = $value[0] === '-';
-        try {
-            $duration = new DateInterval(ltrim($value, '+-'));
-        } catch (\Exception) {
-            return null;
-        }
-        $duration->invert = $invert ? 1 : 0;
-        return $duration;
+        return ResponseDate::duration($value);
     }
 }

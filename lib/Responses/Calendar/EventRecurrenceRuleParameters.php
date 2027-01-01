@@ -32,9 +32,12 @@ class EventRecurrenceRuleParameters extends ResponseParameters
         return $this->parameter('count');
     }
 
-    public function until(): DateTimeImmutable|null
+    /**
+     * @param string|null $timeZone time zone to read the date in, that of the event or task
+     */
+    public function until(?string $timeZone = null): DateTimeImmutable|null
     {
-        return ResponseDate::local($this->parameter('until'));
+        return ResponseDate::local($this->parameter('until'), $timeZone);
     }
 
     public function scale(): string

@@ -46,6 +46,7 @@ class EventVirtualLocationParameters extends RequestParameters
 
     public function attributes(EventVirtualFeature|string ...$value): static
     {
+        $collection = [];
         foreach ($value as $entry) {
             $collection[$entry instanceof EventVirtualFeature ? $entry->value : $entry] = true;
         }
