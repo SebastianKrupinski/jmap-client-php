@@ -22,9 +22,13 @@ class EventPropertiesTest extends TestCase
         $event->virtualLocations('v1')->attributes();
         $event->bind($parameters);
 
-        $this->assertSame('{}', json_encode($parameters->keywords));
-        $this->assertSame('{}', json_encode($parameters->categories));
-        $this->assertSame('{}', json_encode($parameters->locations->l1->locationTypes));
-        $this->assertSame('{}', json_encode($parameters->virtualLocations->v1->features));
+        $this->assertObjectHasProperty('keywords', $parameters);
+        $this->assertNull($parameters->keywords);
+        $this->assertObjectHasProperty('categories', $parameters);
+        $this->assertNull($parameters->categories);
+        $this->assertObjectHasProperty('locationTypes', $parameters->locations->l1);
+        $this->assertNull($parameters->locations->l1->locationTypes);
+        $this->assertObjectHasProperty('features', $parameters->virtualLocations->v1);
+        $this->assertNull($parameters->virtualLocations->v1->features);
     }
 }

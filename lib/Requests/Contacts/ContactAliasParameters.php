@@ -34,14 +34,10 @@ class ContactAliasParameters extends RequestParameters
 
     public function context(ContactContext|string ...$value): static
     {
-        foreach ($value as $entry) {
-            $collection[$entry instanceof ContactContext ? $entry->value : $entry] = true;
-        }
-        $this->parameter('contexts', (object)$collection);
-        return $this;
+        return $this->parameterSet('contexts', $value);
     }
 
-    public function priority(int|null $value): static
+    public function priority(int|null $value = null): static
     {
         $this->parameter('pref', $value);
         return $this;

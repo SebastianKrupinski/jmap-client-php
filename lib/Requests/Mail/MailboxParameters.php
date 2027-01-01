@@ -22,7 +22,7 @@ class MailboxParameters extends RequestParameters
         return $this;
     }
 
-    public function in(string|null $value): static
+    public function in(string|null $value = null): static
     {
         $this->parameter('parentId', $value);
         return $this;
@@ -34,13 +34,13 @@ class MailboxParameters extends RequestParameters
         return $this;
     }
 
-    public function role(MailboxRole|string|null $value): static
+    public function role(MailboxRole|string|null $value = null): static
     {
         $this->parameter('role', $value instanceof MailboxRole ? $value->value : $value);
         return $this;
     }
 
-    public function priority(int|null $value): static
+    public function priority(int|null $value = null): static
     {
         $this->parameter('sortOrder', $value);
         return $this;
@@ -59,7 +59,7 @@ class MailboxParameters extends RequestParameters
      * @param MailboxPermissions|null $permissions Optional rights to bind
      * @return ($id is null ? static : MailboxPermissions)
      */
-    public function sharees(string|null $id, ?MailboxPermissions $permissions = null): MailboxPermissions|static
+    public function sharees(string|null $id = null, ?MailboxPermissions $permissions = null): MailboxPermissions|static
     {
         if ($id === null) {
             return $this->parameter('shareWith', null);

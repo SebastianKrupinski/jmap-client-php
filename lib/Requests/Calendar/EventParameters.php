@@ -87,7 +87,7 @@ class EventParameters extends EventCommonParameters
      * @param DateTimeInterface|null $value The creation date/time
      * @return self Returns the current instance for method chaining
      */
-    public function created(DateTimeInterface|null $value): static
+    public function created(DateTimeInterface|null $value = null): static
     {
         $this->parameter('created', $value === null ? null : RequestDate::utc($value));
         return $this;
@@ -113,27 +113,28 @@ class EventParameters extends EventCommonParameters
      * @param string|null $value The calendar address URI
      * @return self Returns the current instance for method chaining
      */
-    public function organizer(string|null $value): static
+    public function organizer(string|null $value = null): static
     {
         $this->parameter('organizerCalendarAddress', $value);
         return $this;
     }
 
     /**
-     * Get or create the recurrence rule, or clear it
+     * Get or create the recurrence rule with true, or clear it
      *
-     * @param bool $clear
-     * @return ($clear is true ? static : EventRecurrenceRuleParameters)
+     * @param bool $initialize
+     * @return ($initialize is true ? EventRecurrenceRuleParameters : static)
      */
-    public function recurrenceRule(bool $clear = false): EventRecurrenceRuleParameters|static
+    public function recurrenceRule(bool $initialize = false): EventRecurrenceRuleParameters|static
     {
-        if ($clear) {
+        if (!$initialize) {
             return $this->parameter('recurrenceRule', null);
         }
 
         if (!isset($this->_parameters->recurrenceRule)) {
-            $this->_parameters->recurrenceRule = new \stdClass();
+            $this->parameter('recurrenceRule', new \stdClass());
         }
+
         return new EventRecurrenceRuleParameters($this->_parameters->recurrenceRule);
     }
 
@@ -157,7 +158,7 @@ class EventParameters extends EventCommonParameters
      * @param EventMutationParameters|null $object Optional override to bind
      * @return ($date is null ? static : EventMutationParameters)
      */
-    public function recurrenceMutations(DateTimeInterface|null $date, ?EventMutationParameters $object = null): EventMutationParameters|static
+    public function recurrenceMutations(DateTimeInterface|null $date = null, ?EventMutationParameters $object = null): EventMutationParameters|static
     {
         if ($date === null) {
             return $this->parameter('recurrenceOverrides', null);

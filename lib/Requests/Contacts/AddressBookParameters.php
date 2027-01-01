@@ -19,13 +19,13 @@ class AddressBookParameters extends RequestParameters
         return $this;
     }
 
-    public function description(string|null $value): static
+    public function description(string|null $value = null): static
     {
         $this->parameter('description', $value);
         return $this;
     }
 
-    public function priority(int|null $value): static
+    public function priority(int|null $value = null): static
     {
         $this->parameter('sortOrder', $value);
         return $this;
@@ -50,7 +50,7 @@ class AddressBookParameters extends RequestParameters
      * @param AddressBookPermissions|null $permissions Optional rights to bind
      * @return ($id is null ? static : AddressBookPermissions)
      */
-    public function sharees(string|null $id, ?AddressBookPermissions $permissions = null): AddressBookPermissions|static
+    public function sharees(string|null $id = null, ?AddressBookPermissions $permissions = null): AddressBookPermissions|static
     {
         if ($id === null) {
             return $this->parameter('shareWith', null);

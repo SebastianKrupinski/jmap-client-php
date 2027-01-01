@@ -41,6 +41,7 @@ class ContactAddressParametersTest extends TestCase
     {
         $this->address->context();
 
-        $this->assertEquals(new \stdClass(), $this->parameters->contexts);
+        $this->assertObjectHasProperty('contexts', $this->parameters);
+        $this->assertNull($this->parameters->contexts);
     }
 }

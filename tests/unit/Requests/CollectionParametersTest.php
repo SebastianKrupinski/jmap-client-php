@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace JmapClient\Tests\Unit\Requests;
 
-use ArgumentCountError;
 use DateTimeImmutable;
 use JmapClient\Requests\Calendar\CalendarParameters;
 use JmapClient\Requests\Calendar\EventMutationParameters;
@@ -72,7 +71,7 @@ class CollectionParametersTest extends TestCase
         $parameters->$method($old);
         $parameters->bind($data);
 
-        self::assertSame($parameters, $parameters->$method(null));
+        self::assertSame($parameters, $parameters->$method());
         self::assertObjectHasProperty($property, $data);
         self::assertNull($data->$property);
 
@@ -86,12 +85,6 @@ class CollectionParametersTest extends TestCase
         }
         self::assertObjectHasProperty($property, $patch);
         self::assertNull($patch->$property);
-    }
-
-    public function testOmittingAnIdentifierDoesNotClearTheCollection(): void
-    {
-        $this->expectException(ArgumentCountError::class);
-        (new EventParameters())->participants();
     }
 
     public function testShareesCanBindNewPermissionsAfterClearing(): void
@@ -129,7 +122,7 @@ class CollectionParametersTest extends TestCase
     public function testClearingOverridesPreservesTheRuleAndAllowsBindingANewOverride(): void
     {
         $event = new EventParameters();
-        $event->recurrenceRule()->interval(2);
+        $event->recurrenceRule(true)->interval(2);
         $override = (new EventMutationParameters())->label('Moved');
         $event->recurrenceMutations(null)->recurrenceMutations(new DateTimeImmutable('2026-03-02T10:00:00'), $override);
         $event->bind($data);

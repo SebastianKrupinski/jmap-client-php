@@ -79,10 +79,10 @@ class EventEnumRequestTest extends TestCase
     public function testRecurrenceUsesLowercaseValues(): void
     {
         $request = new EventSet('account-1');
-        $rule = $request->create('e1')->recurrenceRule();
+        $rule = $request->create('e1')->recurrenceRule(true);
         $rule->frequency(EventFrequency::Weekly);
-        $rule->byDayOfWeek()->day(EventWeekday::Monday);
-        $rule->byDayOfWeek()->day(EventWeekday::Friday);
+        $rule->byDayOfWeek(true)->day(EventWeekday::Monday);
+        $rule->byDayOfWeek(true)->day(EventWeekday::Friday);
 
         $data = $this->event($request)['recurrenceRule'];
 

@@ -19,7 +19,7 @@ class ContactLinkParameters extends ContactResourceParameters
         $this->parameter('@type', 'Link');
     }
 
-    public function kind(ContactResourceKind|string|null $value): static
+    public function kind(ContactResourceKind|string|null $value = null): static
     {
         return $value === null ? $this->parameter('kind', null) : parent::kind($value);
     }

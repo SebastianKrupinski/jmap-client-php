@@ -48,12 +48,7 @@ class ContactPronounsParameters extends RequestParameters
      */
     public function contexts(ContactContext|string ...$values): static
     {
-        $collection = [];
-        foreach ($values as $value) {
-            $collection[$value instanceof ContactContext ? $value->value : $value] = true;
-        }
-        $this->parameter('contexts', (object)$collection);
-        return $this;
+        return $this->parameterSet('contexts', $values);
     }
 
     /**
@@ -62,7 +57,7 @@ class ContactPronounsParameters extends RequestParameters
      * @param int|null $value
      * @return static
      */
-    public function preference(int|null $value): static
+    public function preference(int|null $value = null): static
     {
         $this->parameter('pref', $value);
         return $this;

@@ -19,19 +19,19 @@ class CalendarParameters extends RequestParameters
         return $this;
     }
 
-    public function description(string|null $value): static
+    public function description(string|null $value = null): static
     {
         $this->parameter('description', $value);
         return $this;
     }
 
-    public function color(string|null $value): static
+    public function color(string|null $value = null): static
     {
         $this->parameter('color', $value);
         return $this;
     }
 
-    public function priority(int|null $value): static
+    public function priority(int|null $value = null): static
     {
         $this->parameter('sortOrder', $value);
         return $this;
@@ -43,7 +43,7 @@ class CalendarParameters extends RequestParameters
         return $this;
     }
 
-    public function visible(bool|null $value): static
+    public function visible(bool|null $value = null): static
     {
         $this->parameter('isVisible', $value);
         return $this;
@@ -55,7 +55,7 @@ class CalendarParameters extends RequestParameters
         return $this;
     }
 
-    public function timezone(string|null $value): static
+    public function timezone(string|null $value = null): static
     {
         $this->parameter('timeZone', $value);
         return $this;
@@ -68,7 +68,7 @@ class CalendarParameters extends RequestParameters
      * @param CalendarPermissions|null $permissions Optional rights to bind
      * @return ($id is null ? static : CalendarPermissions)
      */
-    public function sharees(string|null $id, ?CalendarPermissions $permissions = null): CalendarPermissions|static
+    public function sharees(string|null $id = null, ?CalendarPermissions $permissions = null): CalendarPermissions|static
     {
         if ($id === null) {
             return $this->parameter('shareWith', null);

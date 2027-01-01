@@ -70,7 +70,7 @@ class MailParameters extends RequestParameters
         return $this;
     }
 
-    public function sent(DateTimeInterface|null $value): static
+    public function sent(DateTimeInterface|null $value = null): static
     {
         $this->headerRemove('Date');
         $this->parameter('sentAt', $value === null ? null : RequestDate::offset($value));
@@ -119,7 +119,7 @@ class MailParameters extends RequestParameters
         return $this;
     }
 
-    public function subject(string|null $value): static
+    public function subject(string|null $value = null): static
     {
         $this->headerRemove('Subject');
         $this->parameter('subject', $value);
@@ -179,16 +179,24 @@ class MailParameters extends RequestParameters
         return new MailPart($this->_parameters->attachments[array_key_last($this->_parameters->attachments)]);
     }
 
-    public function keywords(array $keywords): static
+    public function keywords(array|null $keywords = null): static
     {
+        if ($keywords === null || $keywords === []) {
+            return $this->parameter('keywords', null);
+        }
+
         foreach ($keywords as $name => $value) {
             $this->keyword($name, $value);
         }
         return $this;
     }
 
-    public function keyword(MailKeyword|string $name, bool $value = true): static
+    public function keyword(MailKeyword|string|null $name = null, bool $value = true): static
     {
+        if ($name === null) {
+            return $this->parameter('keywords', null);
+        }
+
         $this->parameterStructured('keywords', $name instanceof MailKeyword ? $name->value : $name, $value ? true : null);
         return $this;
     }

@@ -171,7 +171,7 @@ class TaskParametersTest extends TestCase
     public function testRecurrence(): void
     {
         $task = (new TaskParameters())->starts(new DateTimeImmutable('2026-12-07 09:00:00'));
-        $task->recurrenceRule()->frequency(EventFrequency::Weekly)->count(4);
+        $task->recurrenceRule(true)->frequency(EventFrequency::Weekly)->count(4);
         $task->recurrenceMutations(new DateTimeImmutable('2026-12-14 09:00:00'))->progress(TaskProgress::Completed);
         $task->recurrenceMutations(new DateTimeImmutable('2026-12-21 09:00:00'), (new TaskMutationParameters())->excluded(true));
 

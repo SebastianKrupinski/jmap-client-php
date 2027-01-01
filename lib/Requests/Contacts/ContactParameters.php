@@ -49,31 +49,31 @@ class ContactParameters extends RequestParameters
         return $this;
     }
 
-    public function created(DateTimeInterface|null $value): static
+    public function created(DateTimeInterface|null $value = null): static
     {
         $this->parameter('created', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function updated(DateTimeInterface|null $value): static
+    public function updated(DateTimeInterface|null $value = null): static
     {
         $this->parameter('updated', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function source(string|null $value): static
+    public function source(string|null $value = null): static
     {
         $this->parameter('prodId', $value);
         return $this;
     }
 
-    public function kind(ContactKind|string|null $value): static
+    public function kind(ContactKind|string|null $value = null): static
     {
         $this->parameter('kind', $value instanceof ContactKind ? $value->value : $value);
         return $this;
     }
 
-    public function language(string|null $value): static
+    public function language(string|null $value = null): static
     {
         $this->parameter('language', $value);
         return $this;
@@ -81,10 +81,7 @@ class ContactParameters extends RequestParameters
 
     public function members(string ...$values): static
     {
-        foreach ($values as $value) {
-            $this->parameterStructured('members', $value, true);
-        }
-        return $this;
+        return $this->parameterSet('members', $values);
     }
 
     /**
@@ -93,7 +90,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $uid Related contact UID
      * @return ($uid is null ? static : ContactRelationParameters)
      */
-    public function relations(string|null $uid): ContactRelationParameters|static
+    public function relations(string|null $uid = null): ContactRelationParameters|static
     {
         if ($uid === null) {
             return $this->parameter('relatedTo', null);
@@ -108,20 +105,21 @@ class ContactParameters extends RequestParameters
     /** Name Properties */
 
     /**
-     * Get or create the contact name, or clear it
+     * Get or create the contact name with true, or clear it
      *
-     * @param bool $clear
-     * @return ($clear is true ? static : ContactNameParameters)
+     * @param bool $initialize
+     * @return ($initialize is true ? ContactNameParameters : static)
      */
-    public function name(bool $clear = false): ContactNameParameters|static
+    public function name(bool $initialize = false): ContactNameParameters|static
     {
-        if ($clear) {
+        if (!$initialize) {
             return $this->parameter('name', null);
         }
 
         if (!isset($this->_parameters->name)) {
             $this->parameter('name', new \stdClass());
         }
+
         return new ContactNameParameters($this->_parameters->name);
     }
 
@@ -131,7 +129,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactAliasParameters)
      */
-    public function aliases(string|null $id): ContactAliasParameters|static
+    public function aliases(string|null $id = null): ContactAliasParameters|static
     {
         if ($id === null) {
             return $this->parameter('nicknames', null);
@@ -144,20 +142,21 @@ class ContactParameters extends RequestParameters
     }
 
     /**
-     * Get or create the form of address, or clear it
+     * Get or create the form of address with true, or clear it
      *
-     * @param bool $clear
-     * @return ($clear is true ? static : ContactSpeakToAsParameters)
+     * @param bool $initialize
+     * @return ($initialize is true ? ContactSpeakToAsParameters : static)
      */
-    public function speakToAs(bool $clear = false): ContactSpeakToAsParameters|static
+    public function speakToAs(bool $initialize = false): ContactSpeakToAsParameters|static
     {
-        if ($clear) {
+        if (!$initialize) {
             return $this->parameter('speakToAs', null);
         }
 
         if (!isset($this->_parameters->speakToAs)) {
             $this->parameter('speakToAs', new \stdClass());
         }
+
         return new ContactSpeakToAsParameters($this->_parameters->speakToAs);
     }
 
@@ -169,7 +168,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactAnniversaryParameters)
      */
-    public function anniversaries(string|null $id): ContactAnniversaryParameters|static
+    public function anniversaries(string|null $id = null): ContactAnniversaryParameters|static
     {
         if ($id === null) {
             return $this->parameter('anniversaries', null);
@@ -189,7 +188,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactTitleParameters)
      */
-    public function titles(string|null $id): ContactTitleParameters|static
+    public function titles(string|null $id = null): ContactTitleParameters|static
     {
         if ($id === null) {
             return $this->parameter('titles', null);
@@ -207,7 +206,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactOrganizationParameters)
      */
-    public function organizations(string|null $id): ContactOrganizationParameters|static
+    public function organizations(string|null $id = null): ContactOrganizationParameters|static
     {
         if ($id === null) {
             return $this->parameter('organizations', null);
@@ -227,7 +226,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactEmailParameters)
      */
-    public function emails(string|null $id): ContactEmailParameters|static
+    public function emails(string|null $id = null): ContactEmailParameters|static
     {
         if ($id === null) {
             return $this->parameter('emails', null);
@@ -245,7 +244,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactPhoneParameters)
      */
-    public function phones(string|null $id): ContactPhoneParameters|static
+    public function phones(string|null $id = null): ContactPhoneParameters|static
     {
         if ($id === null) {
             return $this->parameter('phones', null);
@@ -263,7 +262,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactAddressParameters)
      */
-    public function addresses(string|null $id): ContactAddressParameters|static
+    public function addresses(string|null $id = null): ContactAddressParameters|static
     {
         if ($id === null) {
             return $this->parameter('addresses', null);
@@ -281,7 +280,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactOnlineServiceParameters)
      */
-    public function onlineServices(string|null $id): ContactOnlineServiceParameters|static
+    public function onlineServices(string|null $id = null): ContactOnlineServiceParameters|static
     {
         if ($id === null) {
             return $this->parameter('onlineServices', null);
@@ -299,7 +298,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactLanguageParameters)
      */
-    public function preferredLanguages(string|null $id): ContactLanguageParameters|static
+    public function preferredLanguages(string|null $id = null): ContactLanguageParameters|static
     {
         if ($id === null) {
             return $this->parameter('preferredLanguages', null);
@@ -315,12 +314,7 @@ class ContactParameters extends RequestParameters
 
     public function tags(string ...$value): static
     {
-        $collection = [];
-        foreach ($value as $entry) {
-            $collection[$entry] = true;
-        }
-        $this->parameter('keywords', (object)$collection);
-        return $this;
+        return $this->parameterSet('keywords', $value);
     }
 
     /**
@@ -329,7 +323,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactNoteParameters)
      */
-    public function notes(string|null $id): ContactNoteParameters|static
+    public function notes(string|null $id = null): ContactNoteParameters|static
     {
         if ($id === null) {
             return $this->parameter('notes', null);
@@ -349,7 +343,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactCryptoParameters)
      */
-    public function crypto(string|null $id): ContactCryptoParameters|static
+    public function crypto(string|null $id = null): ContactCryptoParameters|static
     {
         if ($id === null) {
             return $this->parameter('cryptoKeys', null);
@@ -367,7 +361,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactDirectoryParameters)
      */
-    public function directories(string|null $id): ContactDirectoryParameters|static
+    public function directories(string|null $id = null): ContactDirectoryParameters|static
     {
         if ($id === null) {
             return $this->parameter('directories', null);
@@ -385,7 +379,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactLinkParameters)
      */
-    public function links(string|null $id): ContactLinkParameters|static
+    public function links(string|null $id = null): ContactLinkParameters|static
     {
         if ($id === null) {
             return $this->parameter('links', null);
@@ -403,7 +397,7 @@ class ContactParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactMediaParameters)
      */
-    public function media(string|null $id): ContactMediaParameters|static
+    public function media(string|null $id = null): ContactMediaParameters|static
     {
         if ($id === null) {
             return $this->parameter('media', null);

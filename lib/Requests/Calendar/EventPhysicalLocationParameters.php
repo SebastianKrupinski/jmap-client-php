@@ -26,25 +26,25 @@ class EventPhysicalLocationParameters extends RequestParameters
         return $this;
     }
 
-    public function label(string|null $value): static
+    public function label(string|null $value = null): static
     {
         $this->parameter('name', $value);
         return $this;
     }
 
-    public function description(string|null $value): static
+    public function description(string|null $value = null): static
     {
         $this->parameter('description', $value);
         return $this;
     }
 
-    public function timezone(string|null $value): static
+    public function timezone(string|null $value = null): static
     {
         $this->parameter('timeZone', $value);
         return $this;
     }
 
-    public function coordinates(string|null $value): static
+    public function coordinates(string|null $value = null): static
     {
         $this->parameter('coordinates', $value);
         return $this;
@@ -52,12 +52,7 @@ class EventPhysicalLocationParameters extends RequestParameters
 
     public function attributes(string ...$value): static
     {
-        $collection = [];
-        foreach ($value as $entry) {
-            $collection[$entry] = true;
-        }
-        $this->parameter('locationTypes', (object)$collection);
-        return $this;
+        return $this->parameterSet('locationTypes', $value);
     }
 
     public function links(array $value): static
@@ -66,7 +61,7 @@ class EventPhysicalLocationParameters extends RequestParameters
         return $this;
     }
 
-    public function relative(EventRelativeTo|string|null $value): static
+    public function relative(EventRelativeTo|string|null $value = null): static
     {
         $this->parameter('relativeTo', $value instanceof EventRelativeTo ? $value->value : $value);
         return $this;

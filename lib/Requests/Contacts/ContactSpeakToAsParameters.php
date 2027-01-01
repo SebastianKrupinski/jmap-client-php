@@ -33,7 +33,7 @@ class ContactSpeakToAsParameters extends RequestParameters
      * @param ContactGrammaticalGender|string|null $value
      * @return static
      */
-    public function grammaticalGender(ContactGrammaticalGender|string|null $value): static
+    public function grammaticalGender(ContactGrammaticalGender|string|null $value = null): static
     {
         $this->parameter('grammaticalGender', $value instanceof ContactGrammaticalGender ? $value->value : $value);
         return $this;
@@ -45,7 +45,7 @@ class ContactSpeakToAsParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : ContactPronounsParameters)
      */
-    public function pronouns(string|null $id): ContactPronounsParameters|static
+    public function pronouns(string|null $id = null): ContactPronounsParameters|static
     {
         if ($id === null) {
             return $this->parameter('pronouns', null);

@@ -35,11 +35,6 @@ class ContactRelationParameters extends RequestParameters
      */
     public function relations(string ...$values): static
     {
-        $collection = [];
-        foreach ($values as $value) {
-            $collection[$value] = true;
-        }
-        $this->parameter('relation', (object)$collection);
-        return $this;
+        return $this->parameterSet('relation', $values);
     }
 }

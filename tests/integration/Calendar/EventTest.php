@@ -327,14 +327,14 @@ class EventTest extends TestCase
         }
 
         if ($data['recurrence'] !== null) {
-            $rule = $p->recurrenceRule();
+            $rule = $p->recurrenceRule(true);
             $rule->frequency($data['recurrence']['precision']);
             $rule->interval($data['recurrence']['interval']);
             $rule->count($data['recurrence']['iterations']);
 
             if (isset($data['recurrence']['onDayOfWeek'])) {
                 foreach ($data['recurrence']['onDayOfWeek'] as $day) {
-                    $rule->byDayOfWeek()->day($day);
+                    $rule->byDayOfWeek(true)->day($day);
                 }
             }
             if (isset($data['recurrence']['onDayOfMonth'])) {

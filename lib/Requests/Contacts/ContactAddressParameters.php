@@ -28,64 +28,46 @@ class ContactAddressParameters extends RequestParameters
         return $this;
     }
 
-    public function full(string|null $value): static
+    public function full(string|null $value = null): static
     {
         $this->parameter('full', $value);
         return $this;
     }
 
     /**
-     * Get or append an address component, or clear the entire list
+     * Append or select a component, or clear the list
      *
-     * @param int|null $index Entry index or null to append
-     * @param bool $clear
-     * @return ($clear is true ? static : ContactComponentParameters)
+     * @param int|bool|null $index True to append, an existing index to select, or null to clear
+     * @return ($index is null ? static : ContactComponentParameters)
      */
-    public function components(?int $index = null, bool $clear = false): ContactComponentParameters|static
+    public function components(int|bool|null $index = null): ContactComponentParameters|static
     {
-        if ($clear) {
+        if ($index === null) {
             return $this->parameter('components', null);
         }
 
-        if (!isset($this->_parameters->components)) {
-            $this->parameter('components', []);
-        }
-        if ($index) {
-            if (!isset($this->_parameters->components[$index])) {
-                $this->_parameters->components[$index] = new \stdClass();
-            }
-            return new ContactComponentParameters($this->_parameters->components[$index]);
-        } else {
-            $this->_parameters->components[] = new \stdClass();
-            return new ContactComponentParameters(
-                $this->_parameters->components[array_key_last($this->_parameters->components)]
-            );
-        }
+        $index = $this->parameterIndex('components', $index);
+        return new ContactComponentParameters($this->_parameters->components[$index]);
     }
 
     public function context(ContactContext|string ...$value): static
     {
-        $collection = [];
-        foreach ($value as $entry) {
-            $collection[$entry instanceof ContactContext ? $entry->value : $entry] = true;
-        }
-        $this->parameter('contexts', (object)$collection);
-        return $this;
+        return $this->parameterSet('contexts', $value);
     }
 
-    public function separator(string|null $value): static
+    public function separator(string|null $value = null): static
     {
         $this->parameter('defaultSeparator', $value);
         return $this;
     }
 
-    public function ordered(bool|null $value): static
+    public function ordered(bool|null $value = null): static
     {
         $this->parameter('isOrdered', $value);
         return $this;
     }
 
-    public function country(string|null $value): static
+    public function country(string|null $value = null): static
     {
         $this->parameter('countryCode', $value);
         return $this;
@@ -97,31 +79,31 @@ class ContactAddressParameters extends RequestParameters
         return $this;
     }
 
-    public function timeZone(DateTimeZone|null $value): static
+    public function timeZone(DateTimeZone|null $value = null): static
     {
         $this->parameter('timeZone', $value?->getName());
         return $this;
     }
 
-    public function phoneticScript(string|null $value): static
+    public function phoneticScript(string|null $value = null): static
     {
         $this->parameter('phoneticScript', $value);
         return $this;
     }
 
-    public function phoneticSystem(ContactPhoneticSystem|string|null $value): static
+    public function phoneticSystem(ContactPhoneticSystem|string|null $value = null): static
     {
         $this->parameter('phoneticSystem', $value instanceof ContactPhoneticSystem ? $value->value : $value);
         return $this;
     }
 
-    public function coordinatesUri(string|null $value): static
+    public function coordinatesUri(string|null $value = null): static
     {
         $this->parameter('coordinates', $value);
         return $this;
     }
 
-    public function priority(int|null $value): static
+    public function priority(int|null $value = null): static
     {
         $this->parameter('pref', $value);
         return $this;

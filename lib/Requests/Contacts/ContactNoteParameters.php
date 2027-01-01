@@ -33,27 +33,28 @@ class ContactNoteParameters extends RequestParameters
         return $this;
     }
 
-    public function created(DateTimeInterface|null $value): static
+    public function created(DateTimeInterface|null $value = null): static
     {
         $this->parameter('created', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
     /**
-     * Get or create the note author, or clear it
+     * Get or create the note author with true, or clear it
      *
-     * @param bool $clear
-     * @return ($clear is true ? static : ContactNoteAuthorParameters)
+     * @param bool $initialize
+     * @return ($initialize is true ? ContactNoteAuthorParameters : static)
      */
-    public function author(bool $clear = false): ContactNoteAuthorParameters|static
+    public function author(bool $initialize = false): ContactNoteAuthorParameters|static
     {
-        if ($clear) {
+        if (!$initialize) {
             return $this->parameter('author', null);
         }
 
         if (!isset($this->_parameters->author)) {
             $this->parameter('author', new \stdClass());
         }
+
         return new ContactNoteAuthorParameters($this->_parameters->author);
     }
 }

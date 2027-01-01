@@ -26,13 +26,13 @@ class EventVirtualLocationParameters extends RequestParameters
         return $this;
     }
 
-    public function label(string|null $value): static
+    public function label(string|null $value = null): static
     {
         $this->parameter('name', $value);
         return $this;
     }
 
-    public function description(string|null $value): static
+    public function description(string|null $value = null): static
     {
         $this->parameter('description', $value);
         return $this;
@@ -46,11 +46,6 @@ class EventVirtualLocationParameters extends RequestParameters
 
     public function attributes(EventVirtualFeature|string ...$value): static
     {
-        $collection = [];
-        foreach ($value as $entry) {
-            $collection[$entry instanceof EventVirtualFeature ? $entry->value : $entry] = true;
-        }
-        $this->parameter('features', (object)$collection);
-        return $this;
+        return $this->parameterSet('features', $value);
     }
 }

@@ -28,51 +28,34 @@ class ContactOrganizationParameters extends RequestParameters
 
     public function context(ContactContext|string ...$value): static
     {
-        foreach ($value as $entry) {
-            $collection[$entry instanceof ContactContext ? $entry->value : $entry] = true;
-        }
-        $this->parameter('contexts', (object)$collection);
-        return $this;
+        return $this->parameterSet('contexts', $value);
     }
 
-    public function name(string|null $value): static
+    public function name(string|null $value = null): static
     {
         $this->parameter('name', $value);
         return $this;
     }
 
-    public function sorting(string|null $value): static
+    public function sorting(string|null $value = null): static
     {
         $this->parameter('sortAs', $value);
         return $this;
     }
 
     /**
-     * Get or append an organizational unit, or clear the entire list
+     * Append or select an organizational unit, or clear the list
      *
-     * @param int|null $id Entry index or null to append
-     * @param bool $clear
-     * @return ($clear is true ? static : ContactOrganizationUnitParameters)
+     * @param int|bool|null $id True to append, an existing index to select, or null to clear
+     * @return ($id is null ? static : ContactOrganizationUnitParameters)
      */
-    public function units(?int $id = null, bool $clear = false): ContactOrganizationUnitParameters|static
+    public function units(int|bool|null $id = null): ContactOrganizationUnitParameters|static
     {
-        if ($clear) {
+        if ($id === null) {
             return $this->parameter('units', null);
         }
 
-        if (!isset($this->_parameters->units)) {
-            $this->parameter('units', []);
-        }
-        if ($id) {
-            if (!isset($this->_parameters->units[$id])) {
-                $this->_parameters->units[$id] = new \stdClass();
-            }
-            return new ContactOrganizationUnitParameters($this->_parameters->units[$id]);
-        } else {
-            $this->_parameters->units[] = new \stdClass();
-            return new ContactOrganizationUnitParameters(
-                $this->_parameters->units[array_key_last($this->_parameters->units)]
-            );
-        }
+        $id = $this->parameterIndex('units', $id);
+        return new ContactOrganizationUnitParameters($this->_parameters->units[$id]);
     }
 }

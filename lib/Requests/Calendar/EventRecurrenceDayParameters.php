@@ -32,7 +32,7 @@ class EventRecurrenceDayParameters extends RequestParameters
         return $this;
     }
 
-    public function ordinal(int|null $value): static
+    public function ordinal(int|null $value = null): static
     {
         $this->parameter('nthOfPeriod', $value);
         return $this;

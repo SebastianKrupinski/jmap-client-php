@@ -46,7 +46,7 @@ class NodeParameters extends RequestParameters
         return $this;
     }
 
-    public function in(string|null $value): static
+    public function in(string|null $value = null): static
     {
         $this->parameter('parentId', $value);
         return $this;
@@ -64,7 +64,7 @@ class NodeParameters extends RequestParameters
         return $this;
     }
 
-    public function type(string|null $value): static
+    public function type(string|null $value = null): static
     {
         $this->parameter('mediaType', $value);
         return $this;
@@ -76,37 +76,37 @@ class NodeParameters extends RequestParameters
         return $this;
     }
 
-    public function role(NodeRole|string|null $value): static
+    public function role(NodeRole|string|null $value = null): static
     {
         $this->parameter('role', $value instanceof NodeRole ? $value->value : $value);
         return $this;
     }
 
-    public function created(DateTimeInterface|null $value): static
+    public function created(DateTimeInterface|null $value = null): static
     {
         $this->parameter('created', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function modified(DateTimeInterface|null $value): static
+    public function modified(DateTimeInterface|null $value = null): static
     {
         $this->parameter('modified', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function accessed(DateTimeInterface|null $value): static
+    public function accessed(DateTimeInterface|null $value = null): static
     {
         $this->parameter('accessed', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function executable(bool|null $value): static
+    public function executable(bool|null $value = null): static
     {
         $this->parameter('executable', $value);
         return $this;
     }
 
-    public function subscribed(bool|null $value): static
+    public function subscribed(bool|null $value = null): static
     {
         $this->parameter('isSubscribed', $value);
         return $this;
@@ -119,7 +119,7 @@ class NodeParameters extends RequestParameters
      * @param NodePermissions|null $permissions Optional rights to bind
      * @return ($id is null ? static : NodePermissions)
      */
-    public function sharees(string|null $id, ?NodePermissions $permissions = null): NodePermissions|static
+    public function sharees(string|null $id = null, ?NodePermissions $permissions = null): NodePermissions|static
     {
         if ($id === null) {
             return $this->parameter('shareWith', null);

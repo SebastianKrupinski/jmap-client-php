@@ -30,13 +30,13 @@ class MailPart extends RequestParameters
         $this->_parameters = & $parameters;
     }
 
-    public function id(string|null $value): static
+    public function id(string|null $value = null): static
     {
         $this->_parameters->partId = $value;
         return $this;
     }
 
-    public function blob(string|null $value): static
+    public function blob(string|null $value = null): static
     {
         $this->_parameters->blobId = $value;
         return $this;
@@ -55,42 +55,42 @@ class MailPart extends RequestParameters
         return $this;
     }
 
-    public function disposition(string|null $value): static
+    public function disposition(string|null $value = null): static
     {
         $this->headerRemove('Content-Disposition');
         $this->_parameters->disposition = $value;
         return $this;
     }
 
-    public function name(string|null $value): static
+    public function name(string|null $value = null): static
     {
         $this->headerRemove('Content-Disposition');
         $this->_parameters->name = $value;
         return $this;
     }
 
-    public function charset(string|null $value): static
+    public function charset(string|null $value = null): static
     {
         $this->headerRemove('Content-Type');
         $this->_parameters->charset = $value;
         return $this;
     }
 
-    public function language(string|array|null $value): static
+    public function language(string|array|null $value = null): static
     {
         $this->headerRemove('Content-Language');
         $this->_parameters->language = $value;
         return $this;
     }
 
-    public function location(string|null $value): static
+    public function location(string|null $value = null): static
     {
         $this->headerRemove('Content-Location');
         $this->_parameters->location = $value;
         return $this;
     }
 
-    public function cid(string|null $value): static
+    public function cid(string|null $value = null): static
     {
         $this->headerRemove('Content-ID');
         $this->_parameters->cid = $value;

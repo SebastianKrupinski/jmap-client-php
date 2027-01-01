@@ -49,14 +49,14 @@ class ContactPropertiesTest extends TestCase
 
     public function testNoteAuthor(): void
     {
-        $this->contact->notes('n1')->contents('Hello')->author()->name('Charles')->uri('mailto:charles@example.com');
+        $this->contact->notes('n1')->contents('Hello')->author(true)->name('Charles')->uri('mailto:charles@example.com');
 
         $this->assertSame(['@type' => 'Author', 'name' => 'Charles', 'uri' => 'mailto:charles@example.com'], $this->sent('notes')['n1']['author']);
     }
 
     public function testComponent(): void
     {
-        $this->contact->name()->components()->type('NameComponent')->kind('given')->value('Ada')->phonetic('ay-da');
+        $this->contact->name(true)->components(true)->type('NameComponent')->kind('given')->value('Ada')->phonetic('ay-da');
 
         $this->assertSame([['@type' => 'NameComponent', 'kind' => 'given', 'value' => 'Ada', 'phonetic' => 'ay-da']], $this->sent('name')['components']);
     }
@@ -73,12 +73,13 @@ class ContactPropertiesTest extends TestCase
         $this->contact->tags();
         $this->contact->bind($parameters);
 
-        $this->assertSame('{}', json_encode($parameters->keywords));
+        $this->assertObjectHasProperty('keywords', $parameters);
+        $this->assertNull($parameters->keywords);
     }
 
     public function testNamePhonetics(): void
     {
-        $this->contact->name()->phoneticScript('Latn')->phoneticSystem(ContactPhoneticSystem::Ipa);
+        $this->contact->name(true)->phoneticScript('Latn')->phoneticSystem(ContactPhoneticSystem::Ipa);
 
         $this->assertSame(['@type' => 'Name', 'phoneticScript' => 'Latn', 'phoneticSystem' => 'ipa'], $this->sent('name'));
     }
