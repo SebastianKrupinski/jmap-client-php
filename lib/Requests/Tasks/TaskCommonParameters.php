@@ -33,13 +33,17 @@ class TaskCommonParameters extends RequestParameters
     }
 
     /**
-     * Relate the task to another object by its uid
+     * Add a related UID or clear all relations with null
      *
-     * @param string $uid uid of the related object
+     * @param string|null $uid UID of the related object
      * @param string ...$relations relation types such as "parent", "child", "first", "next"
      */
-    public function relation(string $uid, string ...$relations): static
+    public function relation(string|null $uid, string ...$relations): static
     {
+        if ($uid === null) {
+            return $this->parameter('relatedTo', null);
+        }
+
         $relation = (object)['@type' => 'Relation'];
         if ($relations !== []) {
             $relation->relation = (object)array_fill_keys($relations, true);
@@ -113,8 +117,18 @@ class TaskCommonParameters extends RequestParameters
         return $this;
     }
 
-    public function participants(string $id): TaskParticipantParameters
+    /**
+     * Get or create an entry, or clear the collection with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : TaskParticipantParameters)
+     */
+    public function participants(string|null $id): TaskParticipantParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('participants', null);
+        }
+
         if (!isset($this->_parameters->participants?->$id)) {
             $this->parameterStructured('participants', $id, new \stdClass());
         }
@@ -143,16 +157,36 @@ class TaskCommonParameters extends RequestParameters
 
     /* Where Properties */
 
-    public function physicalLocations(string $id): EventPhysicalLocationParameters
+    /**
+     * Get or create an entry, or clear the collection with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : EventPhysicalLocationParameters)
+     */
+    public function physicalLocations(string|null $id): EventPhysicalLocationParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('locations', null);
+        }
+
         if (!isset($this->_parameters->locations?->$id)) {
             $this->parameterStructured('locations', $id, new \stdClass());
         }
         return new EventPhysicalLocationParameters($this->_parameters->locations->$id);
     }
 
-    public function virtualLocations(string $id): EventVirtualLocationParameters
+    /**
+     * Get or create an entry, or clear the collection with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : EventVirtualLocationParameters)
+     */
+    public function virtualLocations(string|null $id): EventVirtualLocationParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('virtualLocations', null);
+        }
+
         if (!isset($this->_parameters->virtualLocations?->$id)) {
             $this->parameterStructured('virtualLocations', $id, new \stdClass());
         }
@@ -160,10 +194,17 @@ class TaskCommonParameters extends RequestParameters
     }
 
     /**
-     * Get or create a link, attachments are links with the "enclosure" rel
+     * Get or create a link, or clear all links including attachments with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : TaskLinkParameters)
      */
-    public function links(string $id): TaskLinkParameters
+    public function links(string|null $id): TaskLinkParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('links', null);
+        }
+
         if (!isset($this->_parameters->links?->$id)) {
             $this->parameterStructured('links', $id, new \stdClass());
         }
@@ -200,8 +241,18 @@ class TaskCommonParameters extends RequestParameters
 
     /* Notification Properties */
 
-    public function notifications(string $id): EventNotificationParameters
+    /**
+     * Get or create an entry, or clear the collection with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : EventNotificationParameters)
+     */
+    public function notifications(string|null $id): EventNotificationParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('alerts', null);
+        }
+
         if (!isset($this->_parameters->alerts?->$id)) {
             $this->parameterStructured('alerts', $id, new \stdClass());
         }

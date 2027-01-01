@@ -72,13 +72,18 @@ class TaskListParameters extends RequestParameters
     }
 
     /**
-     * Get or create the rights of a sharee (shareWith)
+     * Get or create a sharee, or clear all shares with null
      *
-     * @param string $id principal id of the sharee
-     * @param TaskListPermissions|null $permissions optional rights to bind
+     * @param string|null $id Principal ID
+     * @param TaskListPermissions|null $permissions Optional rights to bind
+     * @return ($id is null ? static : TaskListPermissions)
      */
-    public function sharees(string $id, ?TaskListPermissions $permissions = null): TaskListPermissions
+    public function sharees(string|null $id, ?TaskListPermissions $permissions = null): TaskListPermissions|static
     {
+        if ($id === null) {
+            return $this->parameter('shareWith', null);
+        }
+
         if (!isset($this->_parameters->shareWith) || !is_object($this->_parameters->shareWith)) {
             $this->_parameters->shareWith = new \stdClass();
         }
@@ -92,10 +97,17 @@ class TaskListParameters extends RequestParameters
     }
 
     /**
-     * Get or create a default alert for tasks with a time, its trigger must not be absolute
+     * Get or create a default alert with a relative trigger, or clear all such alerts with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : EventNotificationParameters)
      */
-    public function defaultAlertsWithTime(string $id): EventNotificationParameters
+    public function defaultAlertsWithTime(string|null $id): EventNotificationParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('defaultAlertsWithTime', null);
+        }
+
         if (!isset($this->_parameters->defaultAlertsWithTime?->$id)) {
             $this->parameterStructured('defaultAlertsWithTime', $id, new \stdClass());
         }
@@ -104,10 +116,17 @@ class TaskListParameters extends RequestParameters
     }
 
     /**
-     * Get or create a default alert for tasks without a time, its trigger must not be absolute
+     * Get or create a default alert with a relative trigger, or clear all such alerts with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : EventNotificationParameters)
      */
-    public function defaultAlertsWithoutTime(string $id): EventNotificationParameters
+    public function defaultAlertsWithoutTime(string|null $id): EventNotificationParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('defaultAlertsWithoutTime', null);
+        }
+
         if (!isset($this->_parameters->defaultAlertsWithoutTime?->$id)) {
             $this->parameterStructured('defaultAlertsWithoutTime', $id, new \stdClass());
         }

@@ -149,17 +149,18 @@ class EventParameters extends EventCommonParameters
     }
 
     /**
-     * Get or create a recurrence mutation (override) for a specific date
+     * Get or create an occurrence override, or clear all overrides with null
      *
-     * This method allows you to define exceptions or modifications to specific
-     * occurrences of a recurring event.
-     *
-     * @param DateTimeInterface $date The date/time of the occurrence to override
-     * @param EventMutationParameters|null $object Optional mutation parameters to bind
-     * @return EventMutationParameters The mutation parameters object for the specified date
+     * @param DateTimeInterface|null $date Local start time of the occurrence
+     * @param EventMutationParameters|null $object Optional override to bind
+     * @return ($date is null ? static : EventMutationParameters)
      */
-    public function recurrenceMutations(DateTimeInterface $date, ?EventMutationParameters $object = null): EventMutationParameters
+    public function recurrenceMutations(DateTimeInterface|null $date, ?EventMutationParameters $object = null): EventMutationParameters|static
     {
+        if ($date === null) {
+            return $this->parameter('recurrenceOverrides', null);
+        }
+
         $id = RequestDate::local($date);
         if (!isset($this->_parameters->recurrenceOverrides->$id)) {
             $this->parameterStructured('recurrenceOverrides', $id, new \stdClass());

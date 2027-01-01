@@ -102,13 +102,18 @@ class TaskParameters extends TaskCommonParameters
     }
 
     /**
-     * Get or create the override of the occurrence at the given date
+     * Get or create an occurrence override, or clear all overrides with null
      *
-     * @param DateTimeInterface $date start of the occurrence, its wall clock time is the recurrence id
-     * @param TaskMutationParameters|null $object optional override to bind
+     * @param DateTimeInterface|null $date Local start time of the occurrence
+     * @param TaskMutationParameters|null $object Optional override to bind
+     * @return ($date is null ? static : TaskMutationParameters)
      */
-    public function recurrenceMutations(DateTimeInterface $date, ?TaskMutationParameters $object = null): TaskMutationParameters
+    public function recurrenceMutations(DateTimeInterface|null $date, ?TaskMutationParameters $object = null): TaskMutationParameters|static
     {
+        if ($date === null) {
+            return $this->parameter('recurrenceOverrides', null);
+        }
+
         $id = RequestDate::local($date);
         if (!isset($this->_parameters->recurrenceOverrides->$id)) {
             $this->parameterStructured('recurrenceOverrides', $id, new \stdClass());

@@ -119,6 +119,25 @@ $request->update($eventId)
 
 The resulting object must still be valid. For example, only clear the organizer when no participant has a calendar address. Use `patch()` to clear individual nested properties. When creating an object or replacing a whole nested object, omit absent properties unless their type explicitly allows JSON `null`.
 
+### Clearing collections by ID
+
+Pass an explicit `null` in place of the entry ID to clear an entire optional collection. The method returns the parent builder so you can chain updates. A later call with an ID starts a fresh collection and returns the entry builder.
+
+```php
+$event = $request->update($eventId);
+$event->participants(null)
+    ->physicalLocations(null)
+    ->virtualLocations(null)
+    ->notifications(null)
+    ->recurrenceMutations(null);
+
+$event->physicalLocations('office')->label('Room 12');
+```
+
+This update replaces all physical locations with Room 12. It clears the other four collections. Use `update()` for whole collection replacements. A flattened `patch()` with individual entries only changes those paths.
+
+The same convention applies to contact entries, task links, default task alerts and sharing permissions. For example, `sharees(null)` removes all shares. Required membership IDs passed to `in()` cannot be cleared this way.
+
 ### Setting Up a Client with Different Authentication Methods
 
 #### Basic Authentication

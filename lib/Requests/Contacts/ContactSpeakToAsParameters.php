@@ -40,13 +40,17 @@ class ContactSpeakToAsParameters extends RequestParameters
     }
 
     /**
-     * Add a pronouns entry for this contact
+     * Get or create an entry, or clear the collection with null
      *
-     * @param string $id
-     * @return ContactPronounsParameters
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : ContactPronounsParameters)
      */
-    public function pronouns(string $id): ContactPronounsParameters
+    public function pronouns(string|null $id): ContactPronounsParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('pronouns', null);
+        }
+
         if (!isset($this->_parameters->pronouns?->$id)) {
             $this->parameterStructured('pronouns', $id, new \stdClass());
         }

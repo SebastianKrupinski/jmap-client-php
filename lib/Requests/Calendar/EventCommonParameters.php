@@ -26,8 +26,15 @@ class EventCommonParameters extends RequestParameters
         return $this;
     }
 
-    public function relation(string $value): static
+    /**
+     * Add a related UID or clear all relations with null
+     */
+    public function relation(string|null $value): static
     {
+        if ($value === null) {
+            return $this->parameter('relatedTo', null);
+        }
+
         $this->parameterStructured('relatedTo', $value, true);
         return $this;
     }
@@ -88,8 +95,18 @@ class EventCommonParameters extends RequestParameters
         return $this;
     }
 
-    public function participants(string $id): EventParticipantParameters
+    /**
+     * Get or create an entry, or clear the collection with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : EventParticipantParameters)
+     */
+    public function participants(string|null $id): EventParticipantParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('participants', null);
+        }
+
         if (!isset($this->_parameters->participants?->$id)) {
             $this->parameterStructured('participants', $id, new \stdClass());
         }
@@ -118,16 +135,36 @@ class EventCommonParameters extends RequestParameters
 
     /* Where Properties */
 
-    public function physicalLocations(string $id): EventPhysicalLocationParameters
+    /**
+     * Get or create an entry, or clear the collection with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : EventPhysicalLocationParameters)
+     */
+    public function physicalLocations(string|null $id): EventPhysicalLocationParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('locations', null);
+        }
+
         if (!isset($this->_parameters->locations?->$id)) {
             $this->parameterStructured('locations', $id, new \stdClass());
         }
         return new EventPhysicalLocationParameters($this->_parameters->locations->$id);
     }
 
-    public function virtualLocations(string $id): EventVirtualLocationParameters
+    /**
+     * Get or create an entry, or clear the collection with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : EventVirtualLocationParameters)
+     */
+    public function virtualLocations(string|null $id): EventVirtualLocationParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('virtualLocations', null);
+        }
+
         if (!isset($this->_parameters->virtualLocations?->$id)) {
             $this->parameterStructured('virtualLocations', $id, new \stdClass());
         }
@@ -184,8 +221,18 @@ class EventCommonParameters extends RequestParameters
 
     /* Notification Properties */
 
-    public function notifications(string $id): EventNotificationParameters
+    /**
+     * Get or create an entry, or clear the collection with null
+     *
+     * @param string|null $id Entry identifier
+     * @return ($id is null ? static : EventNotificationParameters)
+     */
+    public function notifications(string|null $id): EventNotificationParameters|static
     {
+        if ($id === null) {
+            return $this->parameter('alerts', null);
+        }
+
         if (!isset($this->_parameters->alerts?->$id)) {
             $this->parameterStructured('alerts', $id, new \stdClass());
         }
