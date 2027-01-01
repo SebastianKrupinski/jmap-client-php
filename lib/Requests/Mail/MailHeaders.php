@@ -19,8 +19,10 @@ trait MailHeaders
 {
     /**
      * Sets a header field in raw form, replacing any other property that represents it
+     *
+     * @param string|list<string> $value raw value, or one for each time the field is repeated
      */
-    public function header(string $name, string $value): static
+    public function header(string $name, string|array $value): static
     {
         return $this->headerAdd($name, $value);
     }
@@ -28,7 +30,7 @@ trait MailHeaders
     /**
      * Sets multiple header fields in raw form
      *
-     * @param array<string,string> $headers header name => raw value
+     * @param array<string,string|list<string>> $headers header name => raw value, or one for each time the field is repeated
      */
     public function headers(array $headers): static
     {
@@ -40,14 +42,23 @@ trait MailHeaders
 
     /**
      * Sets a header field in raw form, removing the header and parsed properties that represent the same field
+     *
+     * @param string|list<string> $value
      */
-    protected function headerAdd(string $name, string $value): static
+    protected function headerAdd(string $name, string|array $value): static
     {
         $this->headerRemove($name);
         foreach (static::HEADER_PROPERTIES[strtolower($name)] ?? [] as $property) {
             unset($this->_parameters->$property);
         }
-        $this->_parameters->{sprintf('header:%s:asRaw', $name)} = $value;
+        if ($value === []) {
+            return $this;
+        }
+        if (is_array($value)) {
+            $this->_parameters->{sprintf('header:%s:asRaw:all', $name)} = array_values($value);
+        } else {
+            $this->_parameters->{sprintf('header:%s:asRaw', $name)} = $value;
+        }
         return $this;
     }
 

@@ -120,6 +120,18 @@ class MailParametersTest extends TestCase
         $this->assertSame($expected, get_object_vars($this->parameters));
     }
 
+    public function testHeaderRepeated(): void
+    {
+        $this->mail->header('X-Tag', ' one')->header('x-tag', [' two', ' three']);
+        $this->assertSame(['header:x-tag:asRaw:all' => [' two', ' three']], get_object_vars($this->parameters));
+
+        $this->mail->headers(['X-Tag' => ' four', 'X-Other' => [' five']]);
+        $this->assertSame(['header:X-Tag:asRaw' => ' four', 'header:X-Other:asRaw:all' => [' five']], get_object_vars($this->parameters));
+
+        $this->mail->header('X-Other', []);
+        $this->assertSame(['header:X-Tag:asRaw' => ' four'], get_object_vars($this->parameters));
+    }
+
     public static function parsedPropertyProvider(): array
     {
         return [

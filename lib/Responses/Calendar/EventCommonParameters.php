@@ -33,14 +33,20 @@ class EventCommonParameters extends ResponseParameters
 
     /* Scheduling Properties */
 
-    public function starts(): DateTimeImmutable|null
+    /**
+     * @param string|null $timeZone time zone to read the date in when this object has none of its own, as an override of a recurrence
+     */
+    public function starts(?string $timeZone = null): DateTimeImmutable|null
     {
-        return ResponseDate::local($this->parameter('start'), $this->parameter('timeZone'));
+        return ResponseDate::local($this->parameter('start'), $this->parameter('timeZone') ?? $timeZone);
     }
 
-    public function ends(): DateTimeInterface|null
+    /**
+     * @param string|null $timeZone time zone to read the date in when this object has none of its own, as an override of a recurrence
+     */
+    public function ends(?string $timeZone = null): DateTimeInterface|null
     {
-        $starts = $this->starts();
+        $starts = $this->starts($timeZone);
         $duration = $this->duration();
 
         if ($starts && $duration) {
@@ -52,17 +58,7 @@ class EventCommonParameters extends ResponseParameters
 
     public function duration(): DateInterval|null
     {
-        $value = $this->parameter('duration');
-
-        // if the duration is negative handle properly
-        if ($value && $value[0] === '-') {
-            $value = substr($value, 1);
-            $duration = new DateInterval($value);
-            $duration->invert = 1;
-            return $duration;
-        }
-
-        return ($value) ? new DateInterval($value) : null;
+        return ResponseDate::duration($this->parameter('duration'));
     }
 
     public function timezone(): string|null

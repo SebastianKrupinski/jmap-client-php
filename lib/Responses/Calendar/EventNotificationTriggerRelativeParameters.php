@@ -11,6 +11,7 @@ namespace JmapClient\Responses\Calendar;
 
 use DateInterval;
 use JmapClient\Enums\Calendar\EventRelativeTo;
+use JmapClient\Responses\ResponseDate;
 use JmapClient\Responses\ResponseParameters;
 
 class EventNotificationTriggerRelativeParameters extends ResponseParameters
@@ -34,12 +35,6 @@ class EventNotificationTriggerRelativeParameters extends ResponseParameters
      */
     public function offset(): DateInterval|null
     {
-        $value = $this->parameter('offset');
-        if (!is_string($value) || $value === '') {
-            return null;
-        }
-        $interval = new DateInterval(ltrim($value, '+-'));
-        $interval->invert = $value[0] === '-' ? 1 : 0;
-        return $interval;
+        return ResponseDate::duration($this->parameter('offset'));
     }
 }
