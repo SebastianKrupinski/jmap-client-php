@@ -41,16 +41,16 @@ class StructuredParametersTest extends TestCase
     public function testClearAndRebuildObject(string $class, string $method): void
     {
         $parent = new $class();
-        $parent->$method()->bind($original);
-        $parent->$method(clear: false)->bind($existing);
+        $parent->$method(true)->bind($original);
+        $parent->$method(true)->bind($existing);
         self::assertSame($original, $existing);
 
-        self::assertSame($parent, $parent->$method(clear: true));
+        self::assertSame($parent, $parent->$method());
         $parent->patch()->bind($patch);
         self::assertObjectHasProperty($method, $patch);
         self::assertNull($patch->$method);
 
-        $parent->$method()->bind($replacement);
+        $parent->$method(true)->bind($replacement);
         $parent->bind($data);
         self::assertNotSame($original, $replacement);
         self::assertSame($replacement, $data->$method);
@@ -68,18 +68,20 @@ class StructuredParametersTest extends TestCase
     public function testClearAndRebuildList(string $class, string $method, string $property): void
     {
         $parent = new $class();
-        $parent->$method()->bind($first);
-        $parent->$method(null)->bind($second);
+        $parent->$method(true)->bind($first);
+        $parent->$method(true)->bind($second);
+        $parent->$method(0)->bind($zero);
+        self::assertSame($first, $zero);
         $parent->$method(1)->bind($existing);
         $parent->bind($data);
         self::assertSame([$first, $second], $data->$property);
         self::assertSame($second, $existing);
 
-        self::assertSame($parent, $parent->$method(clear: true));
+        self::assertSame($parent, $parent->$method());
         self::assertObjectHasProperty($property, $data);
         self::assertNull($data->$property);
 
-        $parent->$method()->bind($replacement);
+        $parent->$method(true)->bind($replacement);
         self::assertSame([$replacement], $data->$property);
     }
 
@@ -88,7 +90,7 @@ class StructuredParametersTest extends TestCase
         $request = new EventSet('a1');
         $event = $request->update('e1');
         $event->recurrenceMutations(new DateTimeImmutable('2026-03-02T10:00:00'))->label('Extra meeting');
-        $event->recurrenceRule(clear: true)->label('Meeting');
+        $event->recurrenceRule()->label('Meeting');
 
         $data = json_decode((new RequestBundle($request))->jsonEncode(), true, 512, JSON_THROW_ON_ERROR);
         $update = $data['methodCalls'][0][1]['update']['e1'];
@@ -101,7 +103,7 @@ class StructuredParametersTest extends TestCase
     public function testWeekdayPatchPreservesRuleFrequency(): void
     {
         $event = new EventParameters();
-        $event->recurrenceRule()->frequency(EventFrequency::Weekly)->byDayOfWeek(clear: true);
+        $event->recurrenceRule(true)->frequency(EventFrequency::Weekly)->byDayOfWeek();
         $event->patch()->bind($patch);
 
         self::assertObjectHasProperty('recurrenceRule/byDay', $patch);

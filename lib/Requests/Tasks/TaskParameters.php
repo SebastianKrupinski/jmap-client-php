@@ -53,7 +53,7 @@ class TaskParameters extends TaskCommonParameters
         return $this;
     }
 
-    public function created(DateTimeInterface|null $value): static
+    public function created(DateTimeInterface|null $value = null): static
     {
         $this->parameter('created', $value === null ? null : RequestDate::utc($value));
 
@@ -70,7 +70,7 @@ class TaskParameters extends TaskCommonParameters
     /**
      * Set the position of the task among others (sortOrder)
      */
-    public function order(int|null $value): static
+    public function order(int|null $value = null): static
     {
         $this->parameter('sortOrder', $value);
 
@@ -80,7 +80,7 @@ class TaskParameters extends TaskCommonParameters
     /**
      * Use the default alerts of the task list in place of the task's own
      */
-    public function useDefaultAlerts(bool|null $value): static
+    public function useDefaultAlerts(bool|null $value = null): static
     {
         $this->parameter('useDefaultAlerts', $value);
 
@@ -90,19 +90,19 @@ class TaskParameters extends TaskCommonParameters
     /* Scheduling Properties */
 
     /**
-     * Get or create the recurrence rule, or clear it
+     * Get or create the recurrence rule with true, or clear it
      *
-     * @param bool $clear
-     * @return ($clear is true ? static : EventRecurrenceRuleParameters)
+     * @param bool $initialize
+     * @return ($initialize is true ? EventRecurrenceRuleParameters : static)
      */
-    public function recurrenceRule(bool $clear = false): EventRecurrenceRuleParameters|static
+    public function recurrenceRule(bool $initialize = false): EventRecurrenceRuleParameters|static
     {
-        if ($clear) {
+        if (!$initialize) {
             return $this->parameter('recurrenceRule', null);
         }
 
         if (!isset($this->_parameters->recurrenceRule)) {
-            $this->_parameters->recurrenceRule = new \stdClass();
+            $this->parameter('recurrenceRule', new \stdClass());
         }
 
         return new EventRecurrenceRuleParameters($this->_parameters->recurrenceRule);
@@ -115,7 +115,7 @@ class TaskParameters extends TaskCommonParameters
      * @param TaskMutationParameters|null $object Optional override to bind
      * @return ($date is null ? static : TaskMutationParameters)
      */
-    public function recurrenceMutations(DateTimeInterface|null $date, ?TaskMutationParameters $object = null): TaskMutationParameters|static
+    public function recurrenceMutations(DateTimeInterface|null $date = null, ?TaskMutationParameters $object = null): TaskMutationParameters|static
     {
         if ($date === null) {
             return $this->parameter('recurrenceOverrides', null);

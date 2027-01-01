@@ -196,10 +196,10 @@ class ContactTest extends TestCase
         $p->in($addressBookId);
 
         // name
-        $name = $p->name();
+        $name = $p->name(true);
         $name->full($data['name']['full']);
-        $name->components()->kind('given')->value($data['name']['given']);
-        $name->components()->kind('surname')->value($data['name']['surname']);
+        $name->components(true)->kind('given')->value($data['name']['given']);
+        $name->components(true)->kind('surname')->value($data['name']['surname']);
 
         // emails
         if ($data['emails'] !== null) {
@@ -280,7 +280,7 @@ class ContactTest extends TestCase
         // construct modify request
         $r1 = new ContactSetRequest($this->account->id());
         $p1 = $r1->update($contactId);
-        $p1->name()->full('Updated Contact ' . time());
+        $p1->name(true)->full('Updated Contact ' . time());
 
         // transceive
         $bundle = $this->client->perform([$r1]);

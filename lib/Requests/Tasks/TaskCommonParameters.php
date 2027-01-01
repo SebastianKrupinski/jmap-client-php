@@ -26,7 +26,7 @@ class TaskCommonParameters extends RequestParameters
 {
     /* Metadata Properties */
 
-    public function sequence(int|null $value): static
+    public function sequence(int|null $value = null): static
     {
         $this->parameter('sequence', $value);
         return $this;
@@ -38,7 +38,7 @@ class TaskCommonParameters extends RequestParameters
      * @param string|null $uid UID of the related object
      * @param string ...$relations relation types such as "parent", "child", "first", "next"
      */
-    public function relation(string|null $uid, string ...$relations): static
+    public function relation(string|null $uid = null, string ...$relations): static
     {
         if ($uid === null) {
             return $this->parameter('relatedTo', null);
@@ -54,13 +54,13 @@ class TaskCommonParameters extends RequestParameters
 
     /* Scheduling Properties */
 
-    public function starts(DateTimeInterface|null $value): static
+    public function starts(DateTimeInterface|null $value = null): static
     {
         $this->parameter('start', $value === null ? null : RequestDate::local($value));
         return $this;
     }
 
-    public function due(DateTimeInterface|null $value): static
+    public function due(DateTimeInterface|null $value = null): static
     {
         $this->parameter('due', $value === null ? null : RequestDate::local($value));
         return $this;
@@ -69,49 +69,49 @@ class TaskCommonParameters extends RequestParameters
     /**
      * Set the estimated duration, years and months are only accepted on intervals made by DateTime::diff()
      */
-    public function estimatedDuration(DateInterval|null $value): static
+    public function estimatedDuration(DateInterval|null $value = null): static
     {
         $this->parameter('estimatedDuration', $value === null ? null : RequestDate::duration($value));
         return $this;
     }
 
-    public function timezone(string|null $value): static
+    public function timezone(string|null $value = null): static
     {
         $this->parameter('timeZone', $value);
         return $this;
     }
 
-    public function timeless(bool|null $value): static
+    public function timeless(bool|null $value = null): static
     {
         $this->parameter('showWithoutTime', $value);
         return $this;
     }
 
-    public function percentComplete(int|null $value): static
+    public function percentComplete(int|null $value = null): static
     {
         $this->parameter('percentComplete', $value);
         return $this;
     }
 
-    public function progress(TaskProgress|string|null $value): static
+    public function progress(TaskProgress|string|null $value = null): static
     {
         $this->parameter('progress', $value instanceof TaskProgress ? $value->value : $value);
         return $this;
     }
 
-    public function progressUpdated(DateTimeInterface|null $value): static
+    public function progressUpdated(DateTimeInterface|null $value = null): static
     {
         $this->parameter('progressUpdated', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function priority(int|null $value): static
+    public function priority(int|null $value = null): static
     {
         $this->parameter('priority', $value);
         return $this;
     }
 
-    public function privacy(EventPrivacy|string|null $value): static
+    public function privacy(EventPrivacy|string|null $value = null): static
     {
         $this->parameter('privacy', $value instanceof EventPrivacy ? $value->value : $value);
         return $this;
@@ -123,7 +123,7 @@ class TaskCommonParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : TaskParticipantParameters)
      */
-    public function participants(string|null $id): TaskParticipantParameters|static
+    public function participants(string|null $id = null): TaskParticipantParameters|static
     {
         if ($id === null) {
             return $this->parameter('participants', null);
@@ -137,19 +137,19 @@ class TaskCommonParameters extends RequestParameters
 
     /* What Properties */
 
-    public function label(string|null $value): static
+    public function label(string|null $value = null): static
     {
         $this->parameter('title', $value);
         return $this;
     }
 
-    public function descriptionContents(string|null $value): static
+    public function descriptionContents(string|null $value = null): static
     {
         $this->parameter('description', $value);
         return $this;
     }
 
-    public function descriptionType(string|null $value): static
+    public function descriptionType(string|null $value = null): static
     {
         $this->parameter('descriptionContentType', $value);
         return $this;
@@ -163,7 +163,7 @@ class TaskCommonParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : EventPhysicalLocationParameters)
      */
-    public function physicalLocations(string|null $id): EventPhysicalLocationParameters|static
+    public function physicalLocations(string|null $id = null): EventPhysicalLocationParameters|static
     {
         if ($id === null) {
             return $this->parameter('locations', null);
@@ -181,7 +181,7 @@ class TaskCommonParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : EventVirtualLocationParameters)
      */
-    public function virtualLocations(string|null $id): EventVirtualLocationParameters|static
+    public function virtualLocations(string|null $id = null): EventVirtualLocationParameters|static
     {
         if ($id === null) {
             return $this->parameter('virtualLocations', null);
@@ -199,7 +199,7 @@ class TaskCommonParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : TaskLinkParameters)
      */
-    public function links(string|null $id): TaskLinkParameters|static
+    public function links(string|null $id = null): TaskLinkParameters|static
     {
         if ($id === null) {
             return $this->parameter('links', null);
@@ -213,7 +213,7 @@ class TaskCommonParameters extends RequestParameters
 
     /* Localization Properties */
 
-    public function locale(string|null $value): static
+    public function locale(string|null $value = null): static
     {
         $this->parameter('locale', $value);
         return $this;
@@ -221,7 +221,7 @@ class TaskCommonParameters extends RequestParameters
 
     /* Categorization Properties */
 
-    public function color(string|null $value): static
+    public function color(string|null $value = null): static
     {
         $this->parameter('color', $value);
         return $this;
@@ -229,14 +229,12 @@ class TaskCommonParameters extends RequestParameters
 
     public function categories(string ...$value): static
     {
-        $this->parameter('categories', (object)array_fill_keys($value, true));
-        return $this;
+        return $this->parameterSet('categories', $value);
     }
 
     public function tags(string ...$value): static
     {
-        $this->parameter('keywords', (object)array_fill_keys($value, true));
-        return $this;
+        return $this->parameterSet('keywords', $value);
     }
 
     /* Notification Properties */
@@ -247,7 +245,7 @@ class TaskCommonParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : EventNotificationParameters)
      */
-    public function notifications(string|null $id): EventNotificationParameters|static
+    public function notifications(string|null $id = null): EventNotificationParameters|static
     {
         if ($id === null) {
             return $this->parameter('alerts', null);

@@ -25,20 +25,28 @@ class MailIdentityParameters extends RequestParameters
         return $this;
     }
 
-    public function name(string|null $value): static
+    public function name(string|null $value = null): static
     {
         $this->parameter('name', $value);
         return $this;
     }
 
-    public function replyTo(string $address, string $name = ''): static
+    public function replyTo(string|null $address = null, string $name = ''): static
     {
+        if ($address === null) {
+            return $this->parameter('replyTo', null);
+        }
+
         $this->parameterCollection('replyTo', (object) ['name' => $name, 'email' => $address]);
         return $this;
     }
 
-    public function bcc(string $address, string $name = ''): static
+    public function bcc(string|null $address = null, string $name = ''): static
     {
+        if ($address === null) {
+            return $this->parameter('bcc', null);
+        }
+
         $this->parameterCollection('bcc', (object) ['name' => $name, 'email' => $address]);
         return $this;
     }
@@ -51,12 +59,12 @@ class MailIdentityParameters extends RequestParameters
         };
     }
 
-    public function signaturePlain(string|null $value): static
+    public function signaturePlain(string|null $value = null): static
     {
         return $this->parameter('textSignature', $value);
     }
 
-    public function signatureHtml(string|null $value): static
+    public function signatureHtml(string|null $value = null): static
     {
         return $this->parameter('htmlSignature', $value);
     }

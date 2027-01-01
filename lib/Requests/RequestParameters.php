@@ -82,6 +82,44 @@ class RequestParameters implements RequestParametersInterface
         return $this;
     }
 
+    /**
+     * Replace a set of keys or clear it when empty
+     *
+     * @param array<string|\BackedEnum> $values
+     */
+    protected function parameterSet(string $name, array $values): static
+    {
+        if ($values === []) {
+            return $this->parameter($name, null);
+        }
+
+        $set = [];
+        foreach ($values as $value) {
+            $set[$value instanceof \BackedEnum ? $value->value : $value] = true;
+        }
+
+        return $this->parameter($name, (object) $set);
+    }
+
+    /**
+     * Append an entry with true or select an existing index
+     */
+    protected function parameterIndex(string $name, int|bool $index): int
+    {
+        if ($index === true) {
+            $this->parameterCollection($name, new stdClass());
+            return array_key_last($this->_parameters->$name);
+        }
+        if ($index === false) {
+            throw new \InvalidArgumentException('Use true to append or an integer to select an entry.');
+        }
+        if ($index < 0 || !isset($this->_parameters->{$name}[$index])) {
+            throw new \OutOfBoundsException("No entry at index $index in $name.");
+        }
+
+        return $index;
+    }
+
     protected function parameterStructured(string $name, string $label, mixed $value): static
     {
         if (!isset($this->_parameters->$name) || !is_object($this->_parameters->$name)) {

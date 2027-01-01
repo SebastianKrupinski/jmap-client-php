@@ -80,7 +80,7 @@ class ContactCopyTest extends TestCase
         $r1 = new ContactSetRequest($this->ownerAccount->id());
         $p1 = $r1->create($contactId);
         $p1->in($this->ownerAddressBookId);
-        $p1->name()->full($fullName);
+        $p1->name(true)->full($fullName);
 
         // transceive
         $bundle = $this->owner->perform([$r1]);

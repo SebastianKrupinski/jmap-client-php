@@ -29,21 +29,21 @@ class TaskListParameters extends RequestParameters
         return $this;
     }
 
-    public function description(string|null $value): static
+    public function description(string|null $value = null): static
     {
         $this->parameter('description', $value);
 
         return $this;
     }
 
-    public function color(string|null $value): static
+    public function color(string|null $value = null): static
     {
         $this->parameter('color', $value);
 
         return $this;
     }
 
-    public function priority(int|null $value): static
+    public function priority(int|null $value = null): static
     {
         $this->parameter('sortOrder', $value);
 
@@ -57,14 +57,14 @@ class TaskListParameters extends RequestParameters
         return $this;
     }
 
-    public function visible(bool|null $value): static
+    public function visible(bool|null $value = null): static
     {
         $this->parameter('isVisible', $value);
 
         return $this;
     }
 
-    public function timezone(string|null $value): static
+    public function timezone(string|null $value = null): static
     {
         $this->parameter('timeZone', $value);
 
@@ -78,7 +78,7 @@ class TaskListParameters extends RequestParameters
      * @param TaskListPermissions|null $permissions Optional rights to bind
      * @return ($id is null ? static : TaskListPermissions)
      */
-    public function sharees(string|null $id, ?TaskListPermissions $permissions = null): TaskListPermissions|static
+    public function sharees(string|null $id = null, ?TaskListPermissions $permissions = null): TaskListPermissions|static
     {
         if ($id === null) {
             return $this->parameter('shareWith', null);
@@ -102,7 +102,7 @@ class TaskListParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : EventNotificationParameters)
      */
-    public function defaultAlertsWithTime(string|null $id): EventNotificationParameters|static
+    public function defaultAlertsWithTime(string|null $id = null): EventNotificationParameters|static
     {
         if ($id === null) {
             return $this->parameter('defaultAlertsWithTime', null);
@@ -121,7 +121,7 @@ class TaskListParameters extends RequestParameters
      * @param string|null $id Entry identifier
      * @return ($id is null ? static : EventNotificationParameters)
      */
-    public function defaultAlertsWithoutTime(string|null $id): EventNotificationParameters|static
+    public function defaultAlertsWithoutTime(string|null $id = null): EventNotificationParameters|static
     {
         if ($id === null) {
             return $this->parameter('defaultAlertsWithoutTime', null);

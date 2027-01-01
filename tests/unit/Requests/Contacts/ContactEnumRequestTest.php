@@ -46,11 +46,11 @@ class ContactEnumRequestTest extends TestCase
     {
         $request = new ContactSet('account-1');
         $card = $request->create('c1');
-        $card->name()->components()->kind(ContactNameComponentKind::Given)->value('Ada');
-        $card->name()->components()->kind(ContactNameComponentKind::Surname)->value('Lovelace');
+        $card->name(true)->components(true)->kind(ContactNameComponentKind::Given)->value('Ada');
+        $card->name(true)->components(true)->kind(ContactNameComponentKind::Surname)->value('Lovelace');
         $address = $card->addresses('a1');
-        $address->components()->kind(ContactAddressComponentKind::Locality)->value('London');
-        $address->components()->kind('x-ward')->value('Marylebone');
+        $address->components(true)->kind(ContactAddressComponentKind::Locality)->value('London');
+        $address->components(true)->kind('x-ward')->value('Marylebone');
         $address->context(ContactContext::Private, ContactContext::Billing);
         $address->phoneticSystem(ContactPhoneticSystem::Ipa);
 
@@ -83,8 +83,8 @@ class ContactEnumRequestTest extends TestCase
         $card->anniversaries('n1')->kind(ContactAnniversaryKind::Birth);
         $card->titles('t1')->kind(ContactTitleKind::Role);
         $card->media('m1')->kind(ContactResourceKind::Photo);
-        $card->speakToAs()->grammaticalGender(ContactGrammaticalGender::Neuter);
-        $card->speakToAs()->pronouns('r1')->contexts(ContactContext::Private);
+        $card->speakToAs(true)->grammaticalGender(ContactGrammaticalGender::Neuter);
+        $card->speakToAs(true)->pronouns('r1')->contexts(ContactContext::Private);
 
         $data = $this->card($request);
 

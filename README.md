@@ -102,53 +102,40 @@ if ($account !== null) {
 
 ## Usage Examples
 
-### Clearing single-value properties
+### Clearing properties in updates
 
-In an update, pass `null` to a nullable setter to reset the property to its default or remove it if it has no default. Leave the setter out to keep the current value. A later call to the same setter replaces the earlier value.
+Omit a setter to keep the current value. Call a clearable setter without arguments to send JSON `null`, which resets the property to its default or removes it. Clearing returns the parent builder for chaining. Required properties such as an event's start still require a value.
+
+| Property | Set or select | Clear |
+|---|---|---|
+| Single value | `$event->label('Meeting')` | `$event->label()` |
+| Entry by ID | `$event->participants('p1')->name('John')` | `$event->participants()` |
+| Structured object | `$event->recurrenceRule(true)->frequency(EventFrequency::Weekly)` | `$event->recurrenceRule()` |
+| Indexed list | `$name->components(true)->kind('given')->value('John')` | `$name->components()` |
+| Variadic set | `$event->tags('work', 'personal')` | `$event->tags()` |
+
+Use `true` to get or create a structured object, or to append to an indexed list. An integer selects an existing zero-based index. For example, `$name->components(0)->value('Jane')` edits the first component. Variadic setters replace the entire collection. Nullable setters still accept explicit `null`.
 
 ```php
 use JmapClient\Requests\Calendar\EventSet;
 
 $request = new EventSet($accountId);
-$request->update($eventId)
-    ->label(null)
-    ->descriptionContents(null)
-    ->color(null)
-    ->organizer(null);
-```
-
-The resulting object must still be valid. For example, only clear the organizer when no participant has a calendar address. Use `patch()` to clear individual nested properties. When creating an object or replacing a whole nested object, omit absent properties unless their type explicitly allows JSON `null`.
-
-### Clearing collections by ID
-
-Pass an explicit `null` in place of the entry ID to clear an entire optional collection. The method returns the parent builder so you can chain updates. A later call with an ID starts a fresh collection and returns the entry builder.
-
-```php
 $event = $request->update($eventId);
-$event->participants(null)
-    ->physicalLocations(null)
-    ->virtualLocations(null)
-    ->notifications(null)
-    ->recurrenceMutations(null);
+$event->descriptionContents()
+    ->color()
+    ->participants()
+    ->organizer()
+    ->physicalLocations()
+    ->notifications()
+    ->recurrenceRule()
+    ->recurrenceMutations();
 
 $event->physicalLocations('office')->label('Room 12');
 ```
 
-This update replaces all physical locations with Room 12. It clears the other four collections. Use `update()` for whole collection replacements. A flattened `patch()` with individual entries only changes those paths.
+This update replaces all physical locations with Room 12. Clearing a rule leaves its overrides untouched unless you also clear them. Use `update()` for whole collection replacements and a flattened `patch()` to edit individual nested paths.
 
-The same convention applies to contact entries, task links, default task alerts and sharing permissions. For example, `sharees(null)` removes all shares. Required membership IDs passed to `in()` cannot be cleared this way.
-
-### Clearing structured properties and indexed lists
-
-Pass `clear: true` to remove an optional object or an entire indexed list and continue chaining on the parent. Calling the builder without arguments still gets or creates the object, or appends a list entry.
-
-```php
-$event->recurrenceRule(clear: true)->label('One-time meeting');
-$contact->name(clear: true)->speakToAs(clear: true);
-$organization->units(clear: true);
-```
-
-Clearing the recurrence rule leaves overrides untouched. To remove both, use `$event->recurrenceRule(clear: true)->recurrenceMutations(null)`. To clear only the weekday list in an existing rule, use `$event->recurrenceRule()->byDayOfWeek(clear: true)` and send a flattened `patch()`.
+The resulting object must still be valid. For example, only clear the organizer when no participant has a calendar address. On creation, omit absent properties unless their type explicitly allows JSON `null`.
 
 ### Setting Up a Client with Different Authentication Methods
 

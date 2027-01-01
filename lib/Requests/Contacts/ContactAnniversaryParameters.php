@@ -49,20 +49,21 @@ class ContactAnniversaryParameters extends RequestParameters
     }
 
     /**
-     * Get or create the anniversary location, or clear it
+     * Get or create the anniversary location with true, or clear it
      *
-     * @param bool $clear
-     * @return ($clear is true ? static : ContactAddressParameters)
+     * @param bool $initialize
+     * @return ($initialize is true ? ContactAddressParameters : static)
      */
-    public function place(bool $clear = false): ContactAddressParameters|static
+    public function place(bool $initialize = false): ContactAddressParameters|static
     {
-        if ($clear) {
+        if (!$initialize) {
             return $this->parameter('place', null);
         }
 
         if (!isset($this->_parameters->place)) {
             $this->parameter('place', new \stdClass());
         }
+
         return new ContactAddressParameters($this->_parameters->place);
     }
 }

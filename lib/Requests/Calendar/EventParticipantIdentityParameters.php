@@ -25,7 +25,7 @@ class EventParticipantIdentityParameters extends RequestParameters
      *
      * @return static
      */
-    public function name(string|null $value): static
+    public function name(string|null $value = null): static
     {
         return $this->parameter('name', $value);
     }

@@ -1,5 +1,21 @@
 # Upgrading
 
+## Zero-argument request setters
+
+**Update request builders before upgrading.** An empty call to a clearable setter now sends `null`. Response getters are unchanged.
+
+| Previous request call | New request call |
+|---|---|
+| `recurrenceRule()` | `recurrenceRule(true)` |
+| Contact `name()`, `speakToAs()`, `place()`, `author()` | Pass `true` to get or create the object |
+| `components()`, `units()`, `byDayOfWeek()` or the same calls with `null` | Pass `true` to append |
+| `clear: true` | Omit the argument |
+| `clear: false` | Pass `true` to access the builder or append an entry |
+
+Integer indexes must already exist. Index `0` selects the first entry. Invalid indexes throw `OutOfBoundsException` and `false` on an indexed builder throws `InvalidArgumentException`.
+
+Pass all contact member IDs in one `members(...$ids)` call. Each call replaces the previous set. Empty variadic calls, including empty array spreads, now clear the property. In particular, `types()` removes the push subscription filter, so changes for all types are included. Mail `keywords([])` clears all keywords.
+
 ## From 2.x to 3.0
 
 ### Exception classes moved

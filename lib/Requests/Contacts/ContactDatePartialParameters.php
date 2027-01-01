@@ -25,25 +25,25 @@ class ContactDatePartialParameters extends RequestParameters
         return $this;
     }
 
-    public function year(int|null $value): static
+    public function year(int|null $value = null): static
     {
         $this->parameter('year', $value);
         return $this;
     }
 
-    public function month(int|null $value): static
+    public function month(int|null $value = null): static
     {
         $this->parameter('month', $value);
         return $this;
     }
 
-    public function day(int|null $value): static
+    public function day(int|null $value = null): static
     {
         $this->parameter('day', $value);
         return $this;
     }
 
-    public function scale(string|null $value): static
+    public function scale(string|null $value = null): static
     {
         $this->parameter('calendarScale', $value);
         return $this;

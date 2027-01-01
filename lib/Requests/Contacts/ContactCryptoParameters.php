@@ -19,7 +19,7 @@ class ContactCryptoParameters extends ContactResourceParameters
         $this->parameter('@type', 'CryptoKey');
     }
 
-    public function kind(ContactResourceKind|string|null $value): static
+    public function kind(ContactResourceKind|string|null $value = null): static
     {
         return $value === null ? $this->parameter('kind', null) : parent::kind($value);
     }

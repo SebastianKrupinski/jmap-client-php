@@ -21,7 +21,7 @@ class ScriptParameters extends RequestParameters
         return $this;
     }
 
-    public function label(string|null $value): static
+    public function label(string|null $value = null): static
     {
         $this->parameter('name', $value);
         return $this;

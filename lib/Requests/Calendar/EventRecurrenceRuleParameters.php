@@ -34,75 +34,59 @@ class EventRecurrenceRuleParameters extends RequestParameters
         return $this;
     }
 
-    public function interval(int|null $value): static
+    public function interval(int|null $value = null): static
     {
         $this->parameter('interval', $value);
         return $this;
     }
 
-    public function count(int|null $value): static
+    public function count(int|null $value = null): static
     {
         $this->parameter('count', $value);
         return $this;
     }
 
-    public function until(DateTimeInterface|null $value): static
+    public function until(DateTimeInterface|null $value = null): static
     {
         $this->parameter('until', $value === null ? null : RequestDate::local($value));
         return $this;
     }
 
-    public function scale(string|null $value): static
+    public function scale(string|null $value = null): static
     {
         $this->parameter('rscale', $value);
         return $this;
     }
 
     /**
-     * Get or append a weekday, or clear the entire list
+     * Append or select a weekday, or clear the list
      *
-     * @param int|null $id Entry index or null to append
-     * @param bool $clear
-     * @return ($clear is true ? static : EventRecurrenceDayParameters)
+     * @param int|bool|null $id True to append, an existing index to select, or null to clear
+     * @return ($id is null ? static : EventRecurrenceDayParameters)
      */
-    public function byDayOfWeek(?int $id = null, bool $clear = false): EventRecurrenceDayParameters|static
+    public function byDayOfWeek(int|bool|null $id = null): EventRecurrenceDayParameters|static
     {
-        if ($clear) {
+        if ($id === null) {
             return $this->parameter('byDay', null);
         }
 
-        if (!isset($this->_parameters->byDay)) {
-            $this->_parameters->byDay = [];
-        }
-        if ($id) {
-            if (!isset($this->_parameters->byDay[$id])) {
-                $this->_parameters->byDay[$id] = new \stdClass();
-            }
-            return new EventRecurrenceDayParameters($this->_parameters->byDay[$id]);
-        } else {
-            $this->_parameters->byDay[] = new \stdClass();
-            return new EventRecurrenceDayParameters(
-                $this->_parameters->byDay[array_key_last($this->_parameters->byDay)]
-            );
-        }
+        $id = $this->parameterIndex('byDay', $id);
+        return new EventRecurrenceDayParameters($this->_parameters->byDay[$id]);
     }
 
     public function byDayOfMonth(int ...$value): static
     {
-        $this->parameter('byMonthDay', $value);
-        return $this;
+        return $this->parameter('byMonthDay', $value === [] ? null : $value);
     }
 
     public function byDayOfYear(int ...$value): static
     {
-        $this->parameter('byYearDay', $value);
-        return $this;
+        return $this->parameter('byYearDay', $value === [] ? null : $value);
     }
 
     public function byWeekOfYear(int ...$value): static
     {
-        $this->parameter('byWeekNo', $value);
-        return $this;
+        return $this->parameter('byWeekNo', $value === [] ? null : $value);
     }
 
     /**
@@ -114,31 +98,26 @@ class EventRecurrenceRuleParameters extends RequestParameters
         foreach ($value as $month) {
             $months[] = (string)$month;
         }
-        $this->parameter('byMonth', $months);
-        return $this;
+        return $this->parameter('byMonth', $months === [] ? null : $months);
     }
 
     public function byHour(int ...$value): static
     {
-        $this->parameter('byHour', $value);
-        return $this;
+        return $this->parameter('byHour', $value === [] ? null : $value);
     }
 
     public function byMinute(int ...$value): static
     {
-        $this->parameter('byMinute', $value);
-        return $this;
+        return $this->parameter('byMinute', $value === [] ? null : $value);
     }
 
     public function bySecond(int ...$value): static
     {
-        $this->parameter('bySecond', $value);
-        return $this;
+        return $this->parameter('bySecond', $value === [] ? null : $value);
     }
 
     public function byPosition(int ...$value): static
     {
-        $this->parameter('bySetPosition', $value);
-        return $this;
+        return $this->parameter('bySetPosition', $value === [] ? null : $value);
     }
 }

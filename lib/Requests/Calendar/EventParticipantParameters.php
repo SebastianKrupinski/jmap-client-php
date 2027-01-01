@@ -29,49 +29,56 @@ class EventParticipantParameters extends RequestParameters
         return $this;
     }
 
-    public function kind(EventParticipantKind|string|null $value): static
+    public function kind(EventParticipantKind|string|null $value = null): static
     {
         $this->parameter('kind', $value instanceof EventParticipantKind ? $value->value : $value);
         return $this;
     }
 
-    public function name(string|null $value): static
+    public function name(string|null $value = null): static
     {
         $this->parameter('name', $value);
         return $this;
     }
 
-    public function description(string|null $value): static
+    public function description(string|null $value = null): static
     {
         $this->parameter('description', $value);
         return $this;
     }
 
-    public function address(string|null $value): static
+    public function address(string|null $value = null): static
     {
         $this->parameter('email', $value);
         return $this;
     }
 
-    public function calendarAddress(string|null $value): static
+    public function calendarAddress(string|null $value = null): static
     {
         $this->parameter('calendarAddress', $value);
         return $this;
     }
 
-    public function send(EventSendProtocol|string $protocol, string $value): static
+    public function send(EventSendProtocol|string|null $protocol = null, string|null $value = null): static
     {
+        if ($protocol === null && $value === null) {
+            return $this->parameter('sendTo', null);
+        }
+        if ($protocol === null || $value === null) {
+            throw new \InvalidArgumentException('A protocol and address are both required.');
+        }
+
         $this->parameterStructured('sendTo', $protocol instanceof EventSendProtocol ? $protocol->value : $protocol, $value);
         return $this;
     }
 
-    public function status(EventParticipationStatus|string|null $value): static
+    public function status(EventParticipationStatus|string|null $value = null): static
     {
         $this->parameter('participationStatus', $value instanceof EventParticipationStatus ? $value->value : $value);
         return $this;
     }
 
-    public function comment(string|null $value): static
+    public function comment(string|null $value = null): static
     {
         $this->parameter('participationComment', $value);
         return $this;
@@ -80,7 +87,7 @@ class EventParticipantParameters extends RequestParameters
     /**
      * Set the role, requires a calendar address
      */
-    public function role(EventParticipantRole|string|null $value): static
+    public function role(EventParticipantRole|string|null $value = null): static
     {
         $this->parameter('role', $value instanceof EventParticipantRole ? $value->value : $value);
         return $this;
@@ -89,7 +96,7 @@ class EventParticipantParameters extends RequestParameters
     /**
      * Set whether the participant owns the event, requires a calendar address
      */
-    public function owner(bool|null $value): static
+    public function owner(bool|null $value = null): static
     {
         $this->parameter('isOwner', $value);
         return $this;

@@ -26,68 +26,59 @@ class ContactNameParameters extends RequestParameters
         return $this;
     }
 
-    public function full(string|null $value): static
+    public function full(string|null $value = null): static
     {
         $this->parameter('full', $value);
         return $this;
     }
 
     /**
-     * Get or append a name component, or clear the entire list
+     * Append or select a component, or clear the list
      *
-     * @param int|null $index Entry index or null to append
-     * @param bool $clear
-     * @return ($clear is true ? static : ContactComponentParameters)
+     * @param int|bool|null $index True to append, an existing index to select, or null to clear
+     * @return ($index is null ? static : ContactComponentParameters)
      */
-    public function components(?int $index = null, bool $clear = false): ContactComponentParameters|static
+    public function components(int|bool|null $index = null): ContactComponentParameters|static
     {
-        if ($clear) {
+        if ($index === null) {
             return $this->parameter('components', null);
         }
 
-        if (!isset($this->_parameters->components)) {
-            $this->parameter('components', []);
-        }
-        if ($index) {
-            if (!isset($this->_parameters->components[$index])) {
-                $this->_parameters->components[$index] = new \stdClass();
-            }
-            return new ContactComponentParameters($this->_parameters->components[$index]);
-        } else {
-            $this->_parameters->components[] = new \stdClass();
-            return new ContactComponentParameters(
-                $this->_parameters->components[array_key_last($this->_parameters->components)]
-            );
-        }
+        $index = $this->parameterIndex('components', $index);
+        return new ContactComponentParameters($this->_parameters->components[$index]);
     }
 
-    public function separator(string|null $value): static
+    public function separator(string|null $value = null): static
     {
         $this->parameter('defaultSeparator', $value);
         return $this;
     }
 
-    public function ordered(bool|null $value): static
+    public function ordered(bool|null $value = null): static
     {
         $this->parameter('isOrdered', $value);
         return $this;
     }
 
-    public function sorting(string $component, string $value): static
+    public function sorting(string|null $component = null, string|null $value = null): static
     {
-        if (!isset($this->_parameters->sortAs?->$component)) {
-            $this->parameterStructured('sortAs', $component, $value);
+        if ($component === null && $value === null) {
+            return $this->parameter('sortAs', null);
         }
-        return $this;
+        if ($component === null || $value === null) {
+            throw new \InvalidArgumentException('A component and sort value are both required.');
+        }
+
+        return $this->parameterStructured('sortAs', $component, $value);
     }
 
-    public function phoneticScript(string|null $value): static
+    public function phoneticScript(string|null $value = null): static
     {
         $this->parameter('phoneticScript', $value);
         return $this;
     }
 
-    public function phoneticSystem(ContactPhoneticSystem|string|null $value): static
+    public function phoneticSystem(ContactPhoneticSystem|string|null $value = null): static
     {
         $this->parameter('phoneticSystem', $value instanceof ContactPhoneticSystem ? $value->value : $value);
         return $this;

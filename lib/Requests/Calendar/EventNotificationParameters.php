@@ -28,7 +28,7 @@ class EventNotificationParameters extends RequestParameters
         return $this;
     }
 
-    public function action(EventAlertAction|string|null $value): static
+    public function action(EventAlertAction|string|null $value = null): static
     {
         $this->parameter('action', $value instanceof EventAlertAction ? $value->value : $value);
         return $this;
@@ -46,7 +46,7 @@ class EventNotificationParameters extends RequestParameters
         };
     }
 
-    public function acknowledged(DateTimeInterface|null $value): static
+    public function acknowledged(DateTimeInterface|null $value = null): static
     {
         $this->parameter('acknowledged', $value === null ? null : RequestDate::utc($value));
         return $this;
