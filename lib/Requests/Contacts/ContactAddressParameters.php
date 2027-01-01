@@ -34,8 +34,19 @@ class ContactAddressParameters extends RequestParameters
         return $this;
     }
 
-    public function components(?int $index = null): ContactComponentParameters
+    /**
+     * Get or append an address component, or clear the entire list
+     *
+     * @param int|null $index Entry index or null to append
+     * @param bool $clear
+     * @return ($clear is true ? static : ContactComponentParameters)
+     */
+    public function components(?int $index = null, bool $clear = false): ContactComponentParameters|static
     {
+        if ($clear) {
+            return $this->parameter('components', null);
+        }
+
         if (!isset($this->_parameters->components)) {
             $this->parameter('components', []);
         }

@@ -120,15 +120,17 @@ class EventParameters extends EventCommonParameters
     }
 
     /**
-     * Get or create a recurrence rule parameters object for the event
+     * Get or create the recurrence rule, or clear it
      *
-     * This method returns an EventRecurrenceRuleParameters object that can be used
-     * to define recurring patterns for the event.
-     *
-     * @return EventRecurrenceRuleParameters The recurrence rule parameters object
+     * @param bool $clear
+     * @return ($clear is true ? static : EventRecurrenceRuleParameters)
      */
-    public function recurrenceRule(): EventRecurrenceRuleParameters
+    public function recurrenceRule(bool $clear = false): EventRecurrenceRuleParameters|static
     {
+        if ($clear) {
+            return $this->parameter('recurrenceRule', null);
+        }
+
         if (!isset($this->_parameters->recurrenceRule)) {
             $this->_parameters->recurrenceRule = new \stdClass();
         }

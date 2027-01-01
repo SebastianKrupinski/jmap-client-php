@@ -47,8 +47,19 @@ class ContactOrganizationParameters extends RequestParameters
         return $this;
     }
 
-    public function units(?int $id = null): ContactOrganizationUnitParameters
+    /**
+     * Get or append an organizational unit, or clear the entire list
+     *
+     * @param int|null $id Entry index or null to append
+     * @param bool $clear
+     * @return ($clear is true ? static : ContactOrganizationUnitParameters)
+     */
+    public function units(?int $id = null, bool $clear = false): ContactOrganizationUnitParameters|static
     {
+        if ($clear) {
+            return $this->parameter('units', null);
+        }
+
         if (!isset($this->_parameters->units)) {
             $this->parameter('units', []);
         }

@@ -58,8 +58,19 @@ class EventRecurrenceRuleParameters extends RequestParameters
         return $this;
     }
 
-    public function byDayOfWeek(?int $id = null): EventRecurrenceDayParameters
+    /**
+     * Get or append a weekday, or clear the entire list
+     *
+     * @param int|null $id Entry index or null to append
+     * @param bool $clear
+     * @return ($clear is true ? static : EventRecurrenceDayParameters)
+     */
+    public function byDayOfWeek(?int $id = null, bool $clear = false): EventRecurrenceDayParameters|static
     {
+        if ($clear) {
+            return $this->parameter('byDay', null);
+        }
+
         if (!isset($this->_parameters->byDay)) {
             $this->_parameters->byDay = [];
         }
