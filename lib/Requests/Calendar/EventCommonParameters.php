@@ -164,6 +164,7 @@ class EventCommonParameters extends RequestParameters
 
     public function categories(string ...$value): static
     {
+        $collection = [];
         foreach ($value as $entry) {
             $collection[$entry] = true;
         }
@@ -173,6 +174,7 @@ class EventCommonParameters extends RequestParameters
 
     public function tags(string ...$value): static
     {
+        $collection = [];
         foreach ($value as $entry) {
             $collection[$entry] = true;
         }
