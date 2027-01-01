@@ -29,31 +29,31 @@ class EventParticipantParameters extends RequestParameters
         return $this;
     }
 
-    public function kind(EventParticipantKind|string $value): static
+    public function kind(EventParticipantKind|string|null $value): static
     {
         $this->parameter('kind', $value instanceof EventParticipantKind ? $value->value : $value);
         return $this;
     }
 
-    public function name(string $value): static
+    public function name(string|null $value): static
     {
         $this->parameter('name', $value);
         return $this;
     }
 
-    public function description(string $value): static
+    public function description(string|null $value): static
     {
         $this->parameter('description', $value);
         return $this;
     }
 
-    public function address(string $value): static
+    public function address(string|null $value): static
     {
         $this->parameter('email', $value);
         return $this;
     }
 
-    public function calendarAddress(string $value): static
+    public function calendarAddress(string|null $value): static
     {
         $this->parameter('calendarAddress', $value);
         return $this;
@@ -65,13 +65,13 @@ class EventParticipantParameters extends RequestParameters
         return $this;
     }
 
-    public function status(EventParticipationStatus|string $value): static
+    public function status(EventParticipationStatus|string|null $value): static
     {
         $this->parameter('participationStatus', $value instanceof EventParticipationStatus ? $value->value : $value);
         return $this;
     }
 
-    public function comment(string $value): static
+    public function comment(string|null $value): static
     {
         $this->parameter('participationComment', $value);
         return $this;
@@ -80,7 +80,7 @@ class EventParticipantParameters extends RequestParameters
     /**
      * Set the role, requires a calendar address
      */
-    public function role(EventParticipantRole|string $value): static
+    public function role(EventParticipantRole|string|null $value): static
     {
         $this->parameter('role', $value instanceof EventParticipantRole ? $value->value : $value);
         return $this;
@@ -89,7 +89,7 @@ class EventParticipantParameters extends RequestParameters
     /**
      * Set whether the participant owns the event, requires a calendar address
      */
-    public function owner(bool $value): static
+    public function owner(bool|null $value): static
     {
         $this->parameter('isOwner', $value);
         return $this;

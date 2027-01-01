@@ -25,13 +25,13 @@ class ContactNoteAuthorParameters extends RequestParameters
         return $this;
     }
 
-    public function name(string $value): static
+    public function name(string|null $value): static
     {
         $this->parameter('name', $value);
         return $this;
     }
 
-    public function uri(string $value): static
+    public function uri(string|null $value): static
     {
         $this->parameter('uri', $value);
         return $this;

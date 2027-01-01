@@ -29,19 +29,19 @@ class ContactOnlineServiceParameters extends RequestParameters
         return $this;
     }
 
-    public function service(string $value): static
+    public function service(string|null $value): static
     {
         $this->parameter('service', $value);
         return $this;
     }
 
-    public function uri(string $value): static
+    public function uri(string|null $value): static
     {
         $this->parameter('uri', $value);
         return $this;
     }
 
-    public function user(string $value): static
+    public function user(string|null $value): static
     {
         $this->parameter('user', $value);
         return $this;
@@ -57,13 +57,13 @@ class ContactOnlineServiceParameters extends RequestParameters
         return $this;
     }
 
-    public function priority(int $value): static
+    public function priority(int|null $value): static
     {
         $this->parameter('pref', $value);
         return $this;
     }
 
-    public function label(string $value): static
+    public function label(string|null $value): static
     {
         $this->parameter('label', $value);
         return $this;

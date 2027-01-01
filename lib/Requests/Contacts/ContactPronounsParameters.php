@@ -59,10 +59,10 @@ class ContactPronounsParameters extends RequestParameters
     /**
      * Set the preference for these pronouns (1-100, lower is more preferred)
      *
-     * @param int $value
+     * @param int|null $value
      * @return static
      */
-    public function preference(int $value): static
+    public function preference(int|null $value): static
     {
         $this->parameter('pref', $value);
         return $this;

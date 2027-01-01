@@ -22,7 +22,7 @@ class TaskLinkParameters extends RequestParameters
         $this->parameter('@type', 'Link');
     }
 
-    public function href(string $value): static
+    public function href(string|null $value): static
     {
         $this->parameter('href', $value);
         return $this;
@@ -31,25 +31,25 @@ class TaskLinkParameters extends RequestParameters
     /**
      * Point the link at an uploaded blob in place of an href
      */
-    public function blob(string $value): static
+    public function blob(string|null $value): static
     {
         $this->parameter('blobId', $value);
         return $this;
     }
 
-    public function cid(string $value): static
+    public function cid(string|null $value): static
     {
         $this->parameter('cid', $value);
         return $this;
     }
 
-    public function contentType(string $value): static
+    public function contentType(string|null $value): static
     {
         $this->parameter('contentType', $value);
         return $this;
     }
 
-    public function size(int $value): static
+    public function size(int|null $value): static
     {
         $this->parameter('size', $value);
         return $this;
@@ -58,19 +58,19 @@ class TaskLinkParameters extends RequestParameters
     /**
      * Set the link relation, such as "enclosure" for an attachment
      */
-    public function rel(string $value): static
+    public function rel(string|null $value): static
     {
         $this->parameter('rel', $value);
         return $this;
     }
 
-    public function display(string $value): static
+    public function display(string|null $value): static
     {
         $this->parameter('display', $value);
         return $this;
     }
 
-    public function label(string $value): static
+    public function label(string|null $value): static
     {
         $this->parameter('title', $value);
         return $this;

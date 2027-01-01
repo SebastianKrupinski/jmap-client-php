@@ -33,9 +33,9 @@ class ContactNoteParameters extends RequestParameters
         return $this;
     }
 
-    public function created(DateTimeInterface $value): static
+    public function created(DateTimeInterface|null $value): static
     {
-        $this->parameter('created', RequestDate::utc($value));
+        $this->parameter('created', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 

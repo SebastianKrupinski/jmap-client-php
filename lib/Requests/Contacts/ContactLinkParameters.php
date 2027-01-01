@@ -9,11 +9,18 @@ declare(strict_types=1);
 
 namespace JmapClient\Requests\Contacts;
 
+use JmapClient\Enums\Contacts\ContactResourceKind;
+
 class ContactLinkParameters extends ContactResourceParameters
 {
     public function __construct(&$parameters = null)
     {
         parent::__construct($parameters);
         $this->parameter('@type', 'Link');
+    }
+
+    public function kind(ContactResourceKind|string|null $value): static
+    {
+        return $value === null ? $this->parameter('kind', null) : parent::kind($value);
     }
 }

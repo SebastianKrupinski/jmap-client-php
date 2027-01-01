@@ -25,7 +25,7 @@ class MailIdentityParameters extends RequestParameters
         return $this;
     }
 
-    public function name(string $value): static
+    public function name(string|null $value): static
     {
         $this->parameter('name', $value);
         return $this;
@@ -43,7 +43,7 @@ class MailIdentityParameters extends RequestParameters
         return $this;
     }
 
-    public function signature(string $value, MailSignatureType $type): static
+    public function signature(string|null $value, MailSignatureType $type): static
     {
         return match ($type) {
             MailSignatureType::Plain => $this->signaturePlain($value),
@@ -51,12 +51,12 @@ class MailIdentityParameters extends RequestParameters
         };
     }
 
-    public function signaturePlain(string $value): static
+    public function signaturePlain(string|null $value): static
     {
         return $this->parameter('textSignature', $value);
     }
 
-    public function signatureHtml(string $value): static
+    public function signatureHtml(string|null $value): static
     {
         return $this->parameter('htmlSignature', $value);
     }

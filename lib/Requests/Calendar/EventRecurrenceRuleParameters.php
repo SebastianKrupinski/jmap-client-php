@@ -34,25 +34,25 @@ class EventRecurrenceRuleParameters extends RequestParameters
         return $this;
     }
 
-    public function interval(int $value): static
+    public function interval(int|null $value): static
     {
         $this->parameter('interval', $value);
         return $this;
     }
 
-    public function count(int $value): static
+    public function count(int|null $value): static
     {
         $this->parameter('count', $value);
         return $this;
     }
 
-    public function until(DateTimeInterface $value): static
+    public function until(DateTimeInterface|null $value): static
     {
-        $this->parameter('until', RequestDate::local($value));
+        $this->parameter('until', $value === null ? null : RequestDate::local($value));
         return $this;
     }
 
-    public function scale(string $value): static
+    public function scale(string|null $value): static
     {
         $this->parameter('rscale', $value);
         return $this;

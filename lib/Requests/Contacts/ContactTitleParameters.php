@@ -32,13 +32,13 @@ class ContactTitleParameters extends RequestParameters
         return $this;
     }
 
-    public function kind(ContactTitleKind|string $value): static
+    public function kind(ContactTitleKind|string|null $value): static
     {
         $this->parameter('kind', $value instanceof ContactTitleKind ? $value->value : $value);
         return $this;
     }
 
-    public function relation(string $value): static
+    public function relation(string|null $value): static
     {
         $this->parameter('organizationId', $value);
         return $this;

@@ -40,7 +40,7 @@ class MailboxParameters extends RequestParameters
         return $this;
     }
 
-    public function priority(int $value): static
+    public function priority(int|null $value): static
     {
         $this->parameter('sortOrder', $value);
         return $this;

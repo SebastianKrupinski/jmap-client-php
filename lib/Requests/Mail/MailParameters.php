@@ -70,10 +70,10 @@ class MailParameters extends RequestParameters
         return $this;
     }
 
-    public function sent(DateTimeInterface $value): static
+    public function sent(DateTimeInterface|null $value): static
     {
         $this->headerRemove('Date');
-        $this->parameter('sentAt', RequestDate::offset($value));
+        $this->parameter('sentAt', $value === null ? null : RequestDate::offset($value));
         return $this;
     }
 
@@ -119,7 +119,7 @@ class MailParameters extends RequestParameters
         return $this;
     }
 
-    public function subject(string $value): static
+    public function subject(string|null $value): static
     {
         $this->headerRemove('Subject');
         $this->parameter('subject', $value);

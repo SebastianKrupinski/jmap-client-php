@@ -53,9 +53,9 @@ class TaskParameters extends TaskCommonParameters
         return $this;
     }
 
-    public function created(DateTimeInterface $value): static
+    public function created(DateTimeInterface|null $value): static
     {
-        $this->parameter('created', RequestDate::utc($value));
+        $this->parameter('created', $value === null ? null : RequestDate::utc($value));
 
         return $this;
     }
@@ -70,7 +70,7 @@ class TaskParameters extends TaskCommonParameters
     /**
      * Set the position of the task among others (sortOrder)
      */
-    public function order(int $value): static
+    public function order(int|null $value): static
     {
         $this->parameter('sortOrder', $value);
 
@@ -80,7 +80,7 @@ class TaskParameters extends TaskCommonParameters
     /**
      * Use the default alerts of the task list in place of the task's own
      */
-    public function useDefaultAlerts(bool $value): static
+    public function useDefaultAlerts(bool|null $value): static
     {
         $this->parameter('useDefaultAlerts', $value);
 

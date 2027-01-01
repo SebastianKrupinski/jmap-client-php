@@ -19,13 +19,13 @@ class AddressBookParameters extends RequestParameters
         return $this;
     }
 
-    public function description(string $value): static
+    public function description(string|null $value): static
     {
         $this->parameter('description', $value);
         return $this;
     }
 
-    public function priority(int $value): static
+    public function priority(int|null $value): static
     {
         $this->parameter('sortOrder', $value);
         return $this;
