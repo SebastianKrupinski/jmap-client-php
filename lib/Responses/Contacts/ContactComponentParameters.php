@@ -25,4 +25,9 @@ class ContactComponentParameters extends ResponseParameters
     {
         return $this->parameter('value');
     }
+
+    public function phonetic(): string|null
+    {
+        return $this->parameter('phonetic');
+    }
 }

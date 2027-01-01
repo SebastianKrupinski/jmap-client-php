@@ -103,4 +103,16 @@ class ContactAddressParameters extends RequestParameters
         $this->parameter('phoneticSystem', $value instanceof ContactPhoneticSystem ? $value->value : $value);
         return $this;
     }
+
+    public function coordinatesUri(string $value): static
+    {
+        $this->parameter('coordinates', $value);
+        return $this;
+    }
+
+    public function priority(int $value): static
+    {
+        $this->parameter('pref', $value);
+        return $this;
+    }
 }

@@ -178,6 +178,24 @@ class ContactParameters extends ResponseParameters
         return $collection;
     }
 
+    public function onlineServices(): array|null
+    {
+        $collection = $this->parameter('onlineServices') ?? [];
+        foreach ($collection as $key => $data) {
+            $collection[$key] = new ContactOnlineServiceParameters($data);
+        }
+        return $collection;
+    }
+
+    public function preferredLanguages(): array|null
+    {
+        $collection = $this->parameter('preferredLanguages') ?? [];
+        foreach ($collection as $key => $data) {
+            $collection[$key] = new ContactLanguageParameters($data);
+        }
+        return $collection;
+    }
+
     /** Commentary Properties */
 
     public function tags(): array|null

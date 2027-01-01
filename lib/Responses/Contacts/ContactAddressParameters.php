@@ -58,7 +58,14 @@ class ContactAddressParameters extends ResponseParameters
     public function timeZone(): DateTimeZone|null
     {
         $tz = $this->parameter('timeZone');
-        return ($tz) ? new DateTimeZone($tz) : null;
+        if (!is_string($tz) || $tz === '') {
+            return null;
+        }
+        try {
+            return new DateTimeZone($tz);
+        } catch (\Exception) {
+            return null;
+        }
     }
 
     public function phoneticScript(): string|null
@@ -70,5 +77,11 @@ class ContactAddressParameters extends ResponseParameters
     {
         $value = $this->parameter('phoneticSystem');
         return is_string($value) ? (ContactPhoneticSystem::tryFrom($value) ?? $value) : null;
+    }
+
+    public function priority(): int|null
+    {
+        $value = $this->parameter('pref');
+        return $value !== null ? (int)$value : null;
     }
 }

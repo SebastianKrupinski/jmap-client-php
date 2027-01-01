@@ -17,4 +17,9 @@ class ContactNoteAuthorParameters extends ResponseParameters
     {
         return $this->parameter('name');
     }
+
+    public function uri(): string|null
+    {
+        return $this->parameter('uri');
+    }
 }

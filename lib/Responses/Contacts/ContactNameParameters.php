@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace JmapClient\Responses\Contacts;
 
+use JmapClient\Enums\Contacts\ContactPhoneticSystem;
 use JmapClient\Responses\ResponseParameters;
 
 class ContactNameParameters extends ResponseParameters
@@ -46,5 +47,16 @@ class ContactNameParameters extends ResponseParameters
     public function sorting(): array|null
     {
         return $this->parameter('sortAs');
+    }
+
+    public function phoneticScript(): string|null
+    {
+        return $this->parameter('phoneticScript');
+    }
+
+    public function phoneticSystem(): ContactPhoneticSystem|string|null
+    {
+        $value = $this->parameter('phoneticSystem');
+        return is_string($value) ? (ContactPhoneticSystem::tryFrom($value) ?? $value) : null;
     }
 }

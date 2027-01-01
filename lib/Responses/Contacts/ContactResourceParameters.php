@@ -41,4 +41,9 @@ class ContactResourceParameters extends ResponseParameters
     {
         return $this->parameter('label');
     }
+
+    public function mediaType(): string|null
+    {
+        return $this->parameter('mediaType');
+    }
 }
