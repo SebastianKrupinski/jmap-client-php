@@ -59,4 +59,10 @@ class ContactResourceParameters extends RequestParameters
         $this->parameter('label', $value);
         return $this;
     }
+
+    public function mediaType(string $value): static
+    {
+        $this->parameter('mediaType', $value);
+        return $this;
+    }
 }

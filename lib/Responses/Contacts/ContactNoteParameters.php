@@ -25,9 +25,9 @@ class ContactNoteParameters extends ResponseParameters
         return ResponseDate::utc($this->parameter('created'));
     }
 
-    public function author(): string|null
+    public function author(): ContactNoteAuthorParameters|null
     {
-        $value = $this->parameter('name');
+        $value = $this->parameter('author');
         return $value !== null ? new ContactNoteAuthorParameters($value) : null;
     }
 }

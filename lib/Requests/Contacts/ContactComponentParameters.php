@@ -26,4 +26,16 @@ class ContactComponentParameters extends RequestParameters
         $this->parameter('value', $value);
         return $this;
     }
+
+    public function type(string $value): static
+    {
+        $this->parameter('@type', $value);
+        return $this;
+    }
+
+    public function phonetic(string $value): static
+    {
+        $this->parameter('phonetic', $value);
+        return $this;
+    }
 }

@@ -10,7 +10,7 @@ class ContactOrganizationUnitParameters extends ResponseParameters
 {
     public function type(): string|null
     {
-        return $this->parameter('type');
+        return $this->parameter('@type');
     }
 
     public function name(): string|null

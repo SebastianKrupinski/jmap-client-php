@@ -188,10 +188,27 @@ class ContactParameters extends RequestParameters
         return new ContactAddressParameters($this->_parameters->addresses->$id);
     }
 
+    public function onlineServices(string $id): ContactOnlineServiceParameters
+    {
+        if (!isset($this->_parameters->onlineServices?->$id)) {
+            $this->parameterStructured('onlineServices', $id, new \stdClass());
+        }
+        return new ContactOnlineServiceParameters($this->_parameters->onlineServices->$id);
+    }
+
+    public function preferredLanguages(string $id): ContactLanguageParameters
+    {
+        if (!isset($this->_parameters->preferredLanguages?->$id)) {
+            $this->parameterStructured('preferredLanguages', $id, new \stdClass());
+        }
+        return new ContactLanguageParameters($this->_parameters->preferredLanguages->$id);
+    }
+
     /** Commentary Properties */
 
     public function tags(string ...$value): static
     {
+        $collection = [];
         foreach ($value as $entry) {
             $collection[$entry] = true;
         }
