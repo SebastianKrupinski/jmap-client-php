@@ -49,31 +49,31 @@ class ContactParameters extends RequestParameters
         return $this;
     }
 
-    public function created(DateTimeInterface $value): static
+    public function created(DateTimeInterface|null $value): static
     {
-        $this->parameter('created', RequestDate::utc($value));
+        $this->parameter('created', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function updated(DateTimeInterface $value): static
+    public function updated(DateTimeInterface|null $value): static
     {
-        $this->parameter('updated', RequestDate::utc($value));
+        $this->parameter('updated', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function source(string $value): static
+    public function source(string|null $value): static
     {
         $this->parameter('prodId', $value);
         return $this;
     }
 
-    public function kind(ContactKind|string $value): static
+    public function kind(ContactKind|string|null $value): static
     {
         $this->parameter('kind', $value instanceof ContactKind ? $value->value : $value);
         return $this;
     }
 
-    public function language(string $value): static
+    public function language(string|null $value): static
     {
         $this->parameter('language', $value);
         return $this;

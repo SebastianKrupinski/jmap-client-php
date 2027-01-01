@@ -33,7 +33,7 @@ class ContactComponentParameters extends RequestParameters
         return $this;
     }
 
-    public function phonetic(string $value): static
+    public function phonetic(string|null $value): static
     {
         $this->parameter('phonetic', $value);
         return $this;

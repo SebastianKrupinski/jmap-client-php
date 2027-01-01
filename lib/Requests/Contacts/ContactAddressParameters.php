@@ -28,7 +28,7 @@ class ContactAddressParameters extends RequestParameters
         return $this;
     }
 
-    public function full(string $value): static
+    public function full(string|null $value): static
     {
         $this->parameter('full', $value);
         return $this;
@@ -62,19 +62,19 @@ class ContactAddressParameters extends RequestParameters
         return $this;
     }
 
-    public function separator(string $value): static
+    public function separator(string|null $value): static
     {
         $this->parameter('defaultSeparator', $value);
         return $this;
     }
 
-    public function ordered(bool $value): static
+    public function ordered(bool|null $value): static
     {
         $this->parameter('isOrdered', $value);
         return $this;
     }
 
-    public function country(string $value): static
+    public function country(string|null $value): static
     {
         $this->parameter('countryCode', $value);
         return $this;
@@ -86,31 +86,31 @@ class ContactAddressParameters extends RequestParameters
         return $this;
     }
 
-    public function timeZone(DateTimeZone $value): static
+    public function timeZone(DateTimeZone|null $value): static
     {
-        $this->parameter('timeZone', $value->getName());
+        $this->parameter('timeZone', $value?->getName());
         return $this;
     }
 
-    public function phoneticScript(string $value): static
+    public function phoneticScript(string|null $value): static
     {
         $this->parameter('phoneticScript', $value);
         return $this;
     }
 
-    public function phoneticSystem(ContactPhoneticSystem|string $value): static
+    public function phoneticSystem(ContactPhoneticSystem|string|null $value): static
     {
         $this->parameter('phoneticSystem', $value instanceof ContactPhoneticSystem ? $value->value : $value);
         return $this;
     }
 
-    public function coordinatesUri(string $value): static
+    public function coordinatesUri(string|null $value): static
     {
         $this->parameter('coordinates', $value);
         return $this;
     }
 
-    public function priority(int $value): static
+    public function priority(int|null $value): static
     {
         $this->parameter('pref', $value);
         return $this;

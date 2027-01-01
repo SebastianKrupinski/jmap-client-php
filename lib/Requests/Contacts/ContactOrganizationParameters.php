@@ -35,13 +35,13 @@ class ContactOrganizationParameters extends RequestParameters
         return $this;
     }
 
-    public function name(string $value): static
+    public function name(string|null $value): static
     {
         $this->parameter('name', $value);
         return $this;
     }
 
-    public function sorting(string $value): static
+    public function sorting(string|null $value): static
     {
         $this->parameter('sortAs', $value);
         return $this;

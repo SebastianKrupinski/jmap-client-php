@@ -26,13 +26,13 @@ class EventVirtualLocationParameters extends RequestParameters
         return $this;
     }
 
-    public function label(string $value): static
+    public function label(string|null $value): static
     {
         $this->parameter('name', $value);
         return $this;
     }
 
-    public function description(string $value): static
+    public function description(string|null $value): static
     {
         $this->parameter('description', $value);
         return $this;

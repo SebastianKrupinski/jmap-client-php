@@ -28,9 +28,9 @@ class EventNotificationTriggerRelativeParameters extends RequestParameters
         return $this;
     }
 
-    public function anchor(EventRelativeTo $value): static
+    public function anchor(EventRelativeTo|null $value): static
     {
-        $this->parameter('relativeTo', $value->value);
+        $this->parameter('relativeTo', $value?->value);
         return $this;
     }
 

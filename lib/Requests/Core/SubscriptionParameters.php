@@ -34,13 +34,13 @@ class SubscriptionParameters extends RequestParameters
         return $this;
     }
 
-    public function expiration(DateTimeInterface $value): static
+    public function expiration(DateTimeInterface|null $value): static
     {
-        $this->parameter('expires', RequestDate::utc($value));
+        $this->parameter('expires', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function verification(string $value): static
+    public function verification(string|null $value): static
     {
         $this->parameter('verificationCode', $value);
         return $this;

@@ -30,10 +30,10 @@ class ContactSpeakToAsParameters extends RequestParameters
      * Set the grammatical gender for addressing this contact
      * Standard values: animate, common, feminine, inanimate, masculine, neuter
      *
-     * @param string $value
+     * @param ContactGrammaticalGender|string|null $value
      * @return static
      */
-    public function grammaticalGender(ContactGrammaticalGender|string $value): static
+    public function grammaticalGender(ContactGrammaticalGender|string|null $value): static
     {
         $this->parameter('grammaticalGender', $value instanceof ContactGrammaticalGender ? $value->value : $value);
         return $this;

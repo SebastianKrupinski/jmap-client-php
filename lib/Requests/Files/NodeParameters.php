@@ -58,7 +58,7 @@ class NodeParameters extends RequestParameters
         return $this;
     }
 
-    public function blob(string|null $value): static
+    public function blob(string $value): static
     {
         $this->parameter('blobId', $value);
         return $this;
@@ -82,31 +82,31 @@ class NodeParameters extends RequestParameters
         return $this;
     }
 
-    public function created(DateTimeInterface $value): static
+    public function created(DateTimeInterface|null $value): static
     {
-        $this->parameter('created', RequestDate::utc($value));
+        $this->parameter('created', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function modified(DateTimeInterface $value): static
+    public function modified(DateTimeInterface|null $value): static
     {
-        $this->parameter('modified', RequestDate::utc($value));
+        $this->parameter('modified', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function accessed(DateTimeInterface $value): static
+    public function accessed(DateTimeInterface|null $value): static
     {
-        $this->parameter('accessed', RequestDate::utc($value));
+        $this->parameter('accessed', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
-    public function executable(bool $value): static
+    public function executable(bool|null $value): static
     {
         $this->parameter('executable', $value);
         return $this;
     }
 
-    public function subscribed(bool $value): static
+    public function subscribed(bool|null $value): static
     {
         $this->parameter('isSubscribed', $value);
         return $this;

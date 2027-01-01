@@ -19,21 +19,21 @@ use JmapClient\Requests\RequestDate;
  */
 class TaskParticipantParameters extends EventParticipantParameters
 {
-    public function progress(TaskProgress|string $value): static
+    public function progress(TaskProgress|string|null $value): static
     {
         $this->parameter('progress', $value instanceof TaskProgress ? $value->value : $value);
         return $this;
     }
 
-    public function percentComplete(int $value): static
+    public function percentComplete(int|null $value): static
     {
         $this->parameter('percentComplete', $value);
         return $this;
     }
 
-    public function progressUpdated(DateTimeInterface $value): static
+    public function progressUpdated(DateTimeInterface|null $value): static
     {
-        $this->parameter('progressUpdated', RequestDate::utc($value));
+        $this->parameter('progressUpdated', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 }

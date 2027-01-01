@@ -29,21 +29,21 @@ class TaskListParameters extends RequestParameters
         return $this;
     }
 
-    public function description(string $value): static
+    public function description(string|null $value): static
     {
         $this->parameter('description', $value);
 
         return $this;
     }
 
-    public function color(string $value): static
+    public function color(string|null $value): static
     {
         $this->parameter('color', $value);
 
         return $this;
     }
 
-    public function priority(int $value): static
+    public function priority(int|null $value): static
     {
         $this->parameter('sortOrder', $value);
 
@@ -57,14 +57,14 @@ class TaskListParameters extends RequestParameters
         return $this;
     }
 
-    public function visible(bool $value): static
+    public function visible(bool|null $value): static
     {
         $this->parameter('isVisible', $value);
 
         return $this;
     }
 
-    public function timezone(string $value): static
+    public function timezone(string|null $value): static
     {
         $this->parameter('timeZone', $value);
 

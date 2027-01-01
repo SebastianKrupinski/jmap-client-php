@@ -20,7 +20,7 @@ class EventCommonParameters extends RequestParameters
 {
     /* Metadata Properties */
 
-    public function sequence(int $value): static
+    public function sequence(int|null $value): static
     {
         $this->parameter('sequence', $value);
         return $this;
@@ -43,37 +43,37 @@ class EventCommonParameters extends RequestParameters
     /**
      * Set the duration, years and months are only accepted on intervals made by DateTime::diff()
      */
-    public function duration(DateInterval $value): static
+    public function duration(DateInterval|null $value): static
     {
-        $this->parameter('duration', RequestDate::duration($value));
+        $this->parameter('duration', $value === null ? null : RequestDate::duration($value));
         return $this;
     }
 
-    public function timezone(string $value): static
+    public function timezone(string|null $value): static
     {
         $this->parameter('timeZone', $value);
         return $this;
     }
 
-    public function timeless(bool $value): static
+    public function timeless(bool|null $value): static
     {
         $this->parameter('showWithoutTime', $value);
         return $this;
     }
 
-    public function priority(int $value): static
+    public function priority(int|null $value): static
     {
         $this->parameter('priority', $value);
         return $this;
     }
 
-    public function privacy(EventPrivacy|string $value): static
+    public function privacy(EventPrivacy|string|null $value): static
     {
         $this->parameter('privacy', $value instanceof EventPrivacy ? $value->value : $value);
         return $this;
     }
 
-    public function availability(EventAvailability|string $value): static
+    public function availability(EventAvailability|string|null $value): static
     {
         $this->parameter('freeBusyStatus', $value instanceof EventAvailability ? $value->value : $value);
         return $this;
@@ -82,7 +82,7 @@ class EventCommonParameters extends RequestParameters
     /**
      * Set the sender email address, requires an organizer on the event
      */
-    public function sender(string $value): static
+    public function sender(string|null $value): static
     {
         $this->parameter('sentBy', $value);
         return $this;
@@ -98,19 +98,19 @@ class EventCommonParameters extends RequestParameters
 
     /* What Properties */
 
-    public function label(string $value): static
+    public function label(string|null $value): static
     {
         $this->parameter('title', $value);
         return $this;
     }
 
-    public function descriptionContents(string $value): static
+    public function descriptionContents(string|null $value): static
     {
         $this->parameter('description', $value);
         return $this;
     }
 
-    public function descriptionType(string $value): static
+    public function descriptionType(string|null $value): static
     {
         $this->parameter('descriptionContentType', $value);
         return $this;
@@ -142,7 +142,7 @@ class EventCommonParameters extends RequestParameters
 
     /* Localization Properties */
 
-    public function locale(string $value): static
+    public function locale(string|null $value): static
     {
         $this->parameter('locale', $value);
         return $this;
@@ -156,7 +156,7 @@ class EventCommonParameters extends RequestParameters
 
     /* Categorization Properties */
 
-    public function color(string $value): static
+    public function color(string|null $value): static
     {
         $this->parameter('color', $value);
         return $this;

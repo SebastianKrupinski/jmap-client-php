@@ -102,6 +102,23 @@ if ($account !== null) {
 
 ## Usage Examples
 
+### Clearing single-value properties
+
+In an update, pass `null` to a nullable setter to reset the property to its default or remove it if it has no default. Leave the setter out to keep the current value. A later call to the same setter replaces the earlier value.
+
+```php
+use JmapClient\Requests\Calendar\EventSet;
+
+$request = new EventSet($accountId);
+$request->update($eventId)
+    ->label(null)
+    ->descriptionContents(null)
+    ->color(null)
+    ->organizer(null);
+```
+
+The resulting object must still be valid. For example, only clear the organizer when no participant has a calendar address. Use `patch()` to clear individual nested properties. When creating an object or replacing a whole nested object, omit absent properties unless their type explicitly allows JSON `null`.
+
 ### Setting Up a Client with Different Authentication Methods
 
 #### Basic Authentication

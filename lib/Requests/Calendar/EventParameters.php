@@ -72,7 +72,7 @@ class EventParameters extends EventCommonParameters
     /**
      * Set the method property for the event (e.g., REQUEST, PUBLISH, CANCEL)
      *
-     * @param string $value The method value
+     * @param EventMethod $value The method value
      * @return self Returns the current instance for method chaining
      */
     public function method(EventMethod $value): static
@@ -84,12 +84,12 @@ class EventParameters extends EventCommonParameters
     /**
      * Set the creation date and time for the event
      *
-     * @param DateTimeInterface $value The creation date/time
+     * @param DateTimeInterface|null $value The creation date/time
      * @return self Returns the current instance for method chaining
      */
-    public function created(DateTimeInterface $value): static
+    public function created(DateTimeInterface|null $value): static
     {
-        $this->parameter('created', RequestDate::utc($value));
+        $this->parameter('created', $value === null ? null : RequestDate::utc($value));
         return $this;
     }
 
@@ -110,10 +110,10 @@ class EventParameters extends EventCommonParameters
     /**
      * Set the calendar address of the organizer (e.g., mailto:jane@example.com)
      *
-     * @param string $value The calendar address URI
+     * @param string|null $value The calendar address URI
      * @return self Returns the current instance for method chaining
      */
-    public function organizer(string $value): static
+    public function organizer(string|null $value): static
     {
         $this->parameter('organizerCalendarAddress', $value);
         return $this;

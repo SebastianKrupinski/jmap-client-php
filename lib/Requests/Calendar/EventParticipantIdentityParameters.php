@@ -21,11 +21,11 @@ class EventParticipantIdentityParameters extends RequestParameters
     /**
      * Set the display name of the participant
      *
-     * @param string $value The display name (e.g. "Jane Doe")
+     * @param string|null $value The display name (e.g. "Jane Doe")
      *
      * @return static
      */
-    public function name(string $value): static
+    public function name(string|null $value): static
     {
         return $this->parameter('name', $value);
     }

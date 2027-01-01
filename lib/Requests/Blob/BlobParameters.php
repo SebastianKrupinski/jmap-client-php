@@ -18,7 +18,7 @@ class BlobParameters extends RequestParameters
         parent::__construct($parameters);
     }
 
-    public function type(string $value): static
+    public function type(string|null $value): static
     {
         $this->parameter('type', $value);
         return $this;

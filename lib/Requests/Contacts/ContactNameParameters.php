@@ -26,7 +26,7 @@ class ContactNameParameters extends RequestParameters
         return $this;
     }
 
-    public function full(string $value): static
+    public function full(string|null $value): static
     {
         $this->parameter('full', $value);
         return $this;
@@ -50,13 +50,13 @@ class ContactNameParameters extends RequestParameters
         }
     }
 
-    public function separator(string $value): static
+    public function separator(string|null $value): static
     {
         $this->parameter('defaultSeparator', $value);
         return $this;
     }
 
-    public function ordered(bool $value): static
+    public function ordered(bool|null $value): static
     {
         $this->parameter('isOrdered', $value);
         return $this;
@@ -70,13 +70,13 @@ class ContactNameParameters extends RequestParameters
         return $this;
     }
 
-    public function phoneticScript(string $value): static
+    public function phoneticScript(string|null $value): static
     {
         $this->parameter('phoneticScript', $value);
         return $this;
     }
 
-    public function phoneticSystem(ContactPhoneticSystem|string $value): static
+    public function phoneticSystem(ContactPhoneticSystem|string|null $value): static
     {
         $this->parameter('phoneticSystem', $value instanceof ContactPhoneticSystem ? $value->value : $value);
         return $this;

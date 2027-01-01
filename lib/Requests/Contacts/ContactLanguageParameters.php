@@ -45,7 +45,7 @@ class ContactLanguageParameters extends RequestParameters
         return $this;
     }
 
-    public function priority(int $value): static
+    public function priority(int|null $value): static
     {
         $this->parameter('pref', $value);
         return $this;

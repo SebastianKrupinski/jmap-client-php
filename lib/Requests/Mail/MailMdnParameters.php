@@ -39,7 +39,7 @@ class MailMdnParameters extends RequestParameters
         ]);
     }
 
-    public function subject(string $value): static
+    public function subject(string|null $value): static
     {
         return $this->parameter('subject', $value);
     }
@@ -47,7 +47,7 @@ class MailMdnParameters extends RequestParameters
     /**
      * Sets the human readable part of the receipt, as plain text
      */
-    public function bodyText(string $value): static
+    public function bodyText(string|null $value): static
     {
         return $this->parameter('textBody', $value);
     }
@@ -63,7 +63,7 @@ class MailMdnParameters extends RequestParameters
     /**
      * Sets the name of the client creating the receipt
      */
-    public function reportingAgent(string $value): static
+    public function reportingAgent(string|null $value): static
     {
         return $this->parameter('reportingUA', $value);
     }
@@ -71,7 +71,7 @@ class MailMdnParameters extends RequestParameters
     /**
      * Sets the recipient the receipt is sent for, with the address type, like "rfc822; user@example.com"
      */
-    public function finalRecipient(string $value): static
+    public function finalRecipient(string|null $value): static
     {
         return $this->parameter('finalRecipient', $value);
     }

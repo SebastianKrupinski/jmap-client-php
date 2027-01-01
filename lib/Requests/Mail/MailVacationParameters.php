@@ -35,25 +35,25 @@ class MailVacationParameters extends RequestParameters
     /**
      * Set the start date for vacation response
      *
-     * @param DateTimeInterface $value UTC date-time string (null for immediate effect)
+     * @param DateTimeInterface|null $value Start time or null for immediate effect
      *
      * @return static
      */
-    public function start(DateTimeInterface $value): static
+    public function start(DateTimeInterface|null $value): static
     {
-        return $this->parameter('fromDate', RequestDate::utc($value));
+        return $this->parameter('fromDate', $value === null ? null : RequestDate::utc($value));
     }
 
     /**
      * Set the end date for vacation response
      *
-     * @param DateTimeInterface $value UTC date-time string (null for indefinite)
+     * @param DateTimeInterface|null $value End time or null for no end date
      *
      * @return static
      */
-    public function end(DateTimeInterface $value): static
+    public function end(DateTimeInterface|null $value): static
     {
-        return $this->parameter('toDate', RequestDate::utc($value));
+        return $this->parameter('toDate', $value === null ? null : RequestDate::utc($value));
     }
 
     /**
