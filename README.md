@@ -138,6 +138,18 @@ This update replaces all physical locations with Room 12. It clears the other fo
 
 The same convention applies to contact entries, task links, default task alerts and sharing permissions. For example, `sharees(null)` removes all shares. Required membership IDs passed to `in()` cannot be cleared this way.
 
+### Clearing structured properties and indexed lists
+
+Pass `clear: true` to remove an optional object or an entire indexed list and continue chaining on the parent. Calling the builder without arguments still gets or creates the object, or appends a list entry.
+
+```php
+$event->recurrenceRule(clear: true)->label('One-time meeting');
+$contact->name(clear: true)->speakToAs(clear: true);
+$organization->units(clear: true);
+```
+
+Clearing the recurrence rule leaves overrides untouched. To remove both, use `$event->recurrenceRule(clear: true)->recurrenceMutations(null)`. To clear only the weekday list in an existing rule, use `$event->recurrenceRule()->byDayOfWeek(clear: true)` and send a flattened `patch()`.
+
 ### Setting Up a Client with Different Authentication Methods
 
 #### Basic Authentication

@@ -107,8 +107,18 @@ class ContactParameters extends RequestParameters
 
     /** Name Properties */
 
-    public function name(): ContactNameParameters
+    /**
+     * Get or create the contact name, or clear it
+     *
+     * @param bool $clear
+     * @return ($clear is true ? static : ContactNameParameters)
+     */
+    public function name(bool $clear = false): ContactNameParameters|static
     {
+        if ($clear) {
+            return $this->parameter('name', null);
+        }
+
         if (!isset($this->_parameters->name)) {
             $this->parameter('name', new \stdClass());
         }
@@ -134,13 +144,17 @@ class ContactParameters extends RequestParameters
     }
 
     /**
-     * Get the SpeakToAs information for this contact
-     * Includes grammatical gender and pronouns
+     * Get or create the form of address, or clear it
      *
-     * @return ContactSpeakToAsParameters
+     * @param bool $clear
+     * @return ($clear is true ? static : ContactSpeakToAsParameters)
      */
-    public function speakToAs(): ContactSpeakToAsParameters
+    public function speakToAs(bool $clear = false): ContactSpeakToAsParameters|static
     {
+        if ($clear) {
+            return $this->parameter('speakToAs', null);
+        }
+
         if (!isset($this->_parameters->speakToAs)) {
             $this->parameter('speakToAs', new \stdClass());
         }

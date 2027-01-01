@@ -39,8 +39,18 @@ class ContactNoteParameters extends RequestParameters
         return $this;
     }
 
-    public function author(): ContactNoteAuthorParameters
+    /**
+     * Get or create the note author, or clear it
+     *
+     * @param bool $clear
+     * @return ($clear is true ? static : ContactNoteAuthorParameters)
+     */
+    public function author(bool $clear = false): ContactNoteAuthorParameters|static
     {
+        if ($clear) {
+            return $this->parameter('author', null);
+        }
+
         if (!isset($this->_parameters->author)) {
             $this->parameter('author', new \stdClass());
         }

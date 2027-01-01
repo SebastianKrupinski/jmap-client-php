@@ -90,10 +90,17 @@ class TaskParameters extends TaskCommonParameters
     /* Scheduling Properties */
 
     /**
-     * Get or create the recurrence rule, a recurring task needs a start
+     * Get or create the recurrence rule, or clear it
+     *
+     * @param bool $clear
+     * @return ($clear is true ? static : EventRecurrenceRuleParameters)
      */
-    public function recurrenceRule(): EventRecurrenceRuleParameters
+    public function recurrenceRule(bool $clear = false): EventRecurrenceRuleParameters|static
     {
+        if ($clear) {
+            return $this->parameter('recurrenceRule', null);
+        }
+
         if (!isset($this->_parameters->recurrenceRule)) {
             $this->_parameters->recurrenceRule = new \stdClass();
         }
